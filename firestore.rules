@@ -1,0 +1,86 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function employeePath() {
+      return /databases/$(database)/documents/employees/$(request.auth.uid);
+    }
+
+    function isActiveEmployee() {
+      return isSignedIn()
+        && exists(employeePath())
+        && get(employeePath()).data.active == true;
+    }
+
+    function isManager() {
+      return isActiveEmployee()
+        && get(employeePath()).data.role in ['manager', 'owner'];
+    }
+
+    function isWithinRetention(workDate) {
+      return workDate >= request.time.date() - duration.value(365, 'd');
+    }
+
+    function validNewEntry() {
+      return request.resource.data.keys().hasAll([
+          'employeeId', 'employeeName', 'task', 'note', 'hours', 'workDate', 'createdAt', 'source'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'employeeId', 'employeeName', 'task', 'note', 'hours', 'workDate', 'createdAt',
+          'source', 'startedAt', 'endedAt'
+        ])
+        && request.resource.data.employeeId == request.auth.uid
+        && request.resource.data.employeeName is string
+        && request.resource.data.task in ['Spinning', 'Weaving', 'Finishing', 'Quality', 'Office']
+        && request.resource.data.note is string
+        && request.resource.data.hours is number
+        && request.resource.data.hours > 0
+        && request.resource.data.hours <= 24
+        && request.resource.data.workDate is timestamp
+        && request.resource.data.workDate <= request.time
+        && isWithinRetention(request.resource.data.workDate)
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.source in ['manual', 'clock'];
+    }
+
+    match /employees/{employeeId} {
+      allow get, list: if isActiveEmployee();
+      // Employee profiles are provisioned by the company in the Firebase console.
+      allow create, update, delete: if false;
+    }
+
+    match /timeEntries/{entryId} {
+      // Managers can see expired entries long enough to remove them. Other staff
+      // can only read the rolling 365-day window.
+      allow read: if isActiveEmployee()
+        && (isManager() || isWithinRetention(resource.data.workDate));
+
+      allow create: if isActiveEmployee() && validNewEntry();
+      allow update: if false;
+      allow delete: if isActiveEmployee()
+        && ((resource.data.employeeId == request.auth.uid && isWithinRetention(resource.data.workDate))
+          || (isManager() && !isWithinRetention(resource.data.workDate)));
+    }
+
+    match /activeShifts/{employeeId} {
+      allow read: if isActiveEmployee();
+      allow create, update: if isActiveEmployee()
+        && employeeId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['employeeId', 'employeeName', 'department', 'task', 'clockedInAt'])
+        && request.resource.data.employeeId == request.auth.uid
+        && request.resource.data.employeeName is string
+        && request.resource.data.department is string
+        && request.resource.data.task in ['Spinning', 'Weaving', 'Finishing', 'Quality', 'Office']
+        && request.resource.data.clockedInAt is timestamp
+        && request.resource.data.clockedInAt == request.time;
+      allow delete: if isActiveEmployee() && employeeId == request.auth.uid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

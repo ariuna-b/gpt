@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Монгол ноолуур",
+    "slug": "mongolian-cashmere-time",
+    "scheme": "mongoliancashmeretime",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "mn",
+        "CFBundleLocalizations": ["mn"]
+      },
+      "bundleIdentifier": "com.mongoliancashmere.time"
+    },
+    "android": {
+      "package": "com.mongoliancashmere.time",
+      "adaptiveIcon": {
+        "backgroundColor": "#173D32"
+      }
+    }
+  }
+}
