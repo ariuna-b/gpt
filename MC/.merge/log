@@ -1,0 +1,15 @@
+MONO_WASM: WebAssembly resource does not have the expected content type "application/wasm", so falling back to slower ArrayBuffer instantiation.
+Inspect result written to file: outputs/Combined/Brands/Ariu.xlsx.inspect.ndjson
+Inspect result written to file: outputs/Combined/Brands/Cashier.xlsx.inspect.ndjson
+Inspect result written to file: outputs/Combined/Brands/Eeltei.xlsx.inspect.ndjson
+Inspect result written to file: outputs/Combined/Brands/GD.xlsx.inspect.ndjson
+Inspect result written to file: outputs/Combined/Brands/Gobigazar.xlsx.inspect.ndjson
+Inspect result written to file: outputs/Combined/Brands/Guaur.xlsx.inspect.ndjson
+Inspect result written to file: outputs/Combined/Brands/MM.xlsx.inspect.ndjson
+Inspect result written to file: outputs/Combined/Brands/Nomads Fiber.xlsx.inspect.ndjson
+Inspect result written to file: outputs/Combined/Brands/Noyon.xlsx.inspect.ndjson
+Inspect result written to file: outputs/Combined/Brands/Nunjig.xlsx.inspect.ndjson
+Inspect result written to file: outputs/Combined/Brands/Urikhan.xlsx.inspect.ndjson
+Inspect result written to file: outputs/Combined/Brands/Бэлгийн хайрцаг.xlsx.inspect.ndjson
+Inspect result written to file: outputs/Combined/Brands/Витафит.xlsx.inspect.ndjson
+Inspect result written to file: outputs/Combined/Index.xlsx.inspect.ndjson

@@ -1,0 +1,16 @@
+[
+  [
+    'Нийт',
+    5283,
+    3259,
+    258,
+    2282,
+    -2024,
+    15019093.18,
+    181949380.59999996,
+    713,
+    null
+  ]
+]
+MONO_WASM: WebAssembly resource does not have the expected content type "application/wasm", so falling back to slower ArrayBuffer instantiation.
+Inspect result written to file: outputs/Review/Review.xlsx.inspect.ndjson

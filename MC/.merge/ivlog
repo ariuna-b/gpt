@@ -1,0 +1,639 @@
+check_style Bajuna e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style Asuri e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style Arigun e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style BS e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Bajuna ISNUMBER expression: 36; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Bajuna OK
+check_formulas Asuri ISNUMBER expression: 72; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Asuri OK
+check_style Ariu e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Arigun ISNUMBER expression: 102; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Arigun OK
+check_style Beff e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style Bluesky e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style Bodios e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas BS ISNUMBER expression: 360; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+BS OK
+Bluesky OK
+check_formulas Beff ISNUMBER expression: 39; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Beff OK
+check_style Bolor e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style Buren e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Bodios ISNUMBER expression: 27; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Bodios OK
+check_style Cashier e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Ariu ISNUMBER expression: 747; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Ariu OK
+check_style Delbax e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+Cashier OK
+check_formulas Buren ISNUMBER expression: 15; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Buren OK
+check_formulas Bolor ISNUMBER expression: 87; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Bolor OK
+check_style Duuya e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Delbax ISNUMBER expression: 21; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Delbax OK
+check_style Eeltei e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Duuya ISNUMBER expression: 3; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6
+
+Duuya OK
+check_style Esgii e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Esgii ISNUMBER expression: 15; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Esgii OK
+check_style Esgii Shoes e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Eeltei ISNUMBER expression: 438; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Eeltei OK
+check_formulas Esgii Shoes ISNUMBER expression: 12; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Esgii Shoes OK
+check_style GD e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas GD ISNUMBER expression: 57; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+GD OK
+check_style Gala e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style Ger Collection e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Gala ISNUMBER expression: 261; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Gala OK
+check_style Gobigazar e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+Ger Collection OK
+Gobigazar OK
+check_style Gurvan Sor e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style Guaur e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+Gurvan Sor OK
+check_formulas Guaur ISNUMBER expression: 18; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Guaur OK
+check_style Kz e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Kz ISNUMBER expression: 54; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Kz OK
+check_style MGCashmere e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style MM e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas MM ISNUMBER expression: 9; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+MM OK
+check_formulas MGCashmere ISNUMBER expression: 405; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+MGCashmere OK
+check_style Maral e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Maral ISNUMBER expression: 72; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Maral OK
+check_style Mode e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Mode ISNUMBER expression: 33; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Mode OK
+check_style Mogol - идэвхгүй e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style Monalun e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style Mongloves e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Mogol - идэвхгүй ISNUMBER expression: 819; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Mogol - идэвхгүй OK
+check_formulas Monalun ISNUMBER expression: 72; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Monalun OK
+check_formulas Mongloves ISNUMBER expression: 9; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Mongloves OK
+check_style Monsara e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Monsara ISNUMBER expression: 33; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Monsara OK
+check_style Mood e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Mood ISNUMBER expression: 1407; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+check_style Mungun e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+Mood OK
+check_formulas Mungun ISNUMBER expression: 276; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Mungun OK
+check_style Nago e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style Namkhai e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style National Cashmere e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+Namkhai OK
+check_formulas Nago ISNUMBER expression: 153; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Nago OK
+National Cashmere OK
+check_style Negun e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Negun ISNUMBER expression: 525; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Negun OK
+check_style Nomadic Step e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Nomadic Step ISNUMBER expression: 15; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Nomadic Step OK
+check_style Nomads Fiber e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style Nomun e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Nomads Fiber ISNUMBER expression: 603; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+check_formulas Nomun ISNUMBER expression: 87; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Nomads Fiber OK
+Nomun OK
+check_style Nunjig e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+Nunjig OK
+check_style Noyon e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style Nutag Wool e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Nutag Wool ISNUMBER expression: 81; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Nutag Wool OK
+check_formulas Noyon ISNUMBER expression: 2142; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Noyon OK
+check_style Polaris e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style ST e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Polaris ISNUMBER expression: 249; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Polaris OK
+check_style Saintumen e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas ST ISNUMBER expression: 3; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6
+
+ST OK
+Saintumen OK
+check_style Solen e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style Sor Cashmere e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style Sorkhon e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Solen ISNUMBER expression: 27; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Solen OK
+Sor Cashmere OK
+check_formulas Sorkhon ISNUMBER expression: 9; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Sorkhon OK
+check_style Sunshiroh e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Sunshiroh ISNUMBER expression: 90; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Sunshiroh OK
+check_style Tabuk e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Tabuk ISNUMBER expression: 114; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Tabuk OK
+check_style Tsahlai e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style UJ e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Tsahlai ISNUMBER expression: 405; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Tsahlai OK
+check_formulas UJ ISNUMBER expression: 51; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+UJ OK
+check_style Urikhan e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style Zaya e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Zaya ISNUMBER expression: 126; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Zaya OK
+check_formulas Urikhan ISNUMBER expression: 210; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Urikhan OK
+check_style Zuzu e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Zuzu ISNUMBER expression: 21; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Zuzu OK
+check_style shanghai e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas shanghai ISNUMBER expression: 45; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+shanghai OK
+check_style Агни e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style Алтан хялгас e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Агни ISNUMBER expression: 69; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Агни OK
+check_style Бэлгийн хайрцаг e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Алтан хялгас ISNUMBER expression: 3; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6
+
+Алтан хялгас OK
+check_formulas Бэлгийн хайрцаг ISNUMBER expression: 18; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Бэлгийн хайрцаг OK
+check_style Витафит e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style Говь Эрдэнэ e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_style Ингэний хоормог e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+Витафит OK
+check_formulas Говь Эрдэнэ ISNUMBER expression: 15; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Говь Эрдэнэ OK
+check_formulas Ингэний хоормог ISNUMBER expression: 6; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Ингэний хоормог OK
+check_style Шалгах e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Шалгах ISNUMBER expression: 87; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Шалгах OK
+check_style Янмал e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Янмал ISNUMBER expression: 51; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6, Тооллого!F7, Тооллого!G7, Тооллого!H7
+
+Янмал OK
+check_style Utas e": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}
+
+check_formulas Utas ISNUMBER expression: 3; examples: Тооллого!F6, Тооллого!G6, Тооллого!H6
+
+Utas OK
+verified 65 21511

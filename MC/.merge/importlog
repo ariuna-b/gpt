@@ -1,0 +1,6 @@
+MONO_WASM: WebAssembly resource does not have the expected content type "application/wasm", so falling back to slower ArrayBuffer instantiation.
+[
+  [ 'Код', 'Нэр', 'Бүлэг', 'Тоолсон', 'Нэгж үнэ' ],
+  [ '0021Noyon-0221', '2224117C1W18', 'Mongolian Made', 0, 94300 ]
+]
+Inspect result written to file: outputs/MM-0013-import.xlsx.inspect.ndjson

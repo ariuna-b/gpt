@@ -1,0 +1,24 @@
+<!doctype html><html lang="mn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Барааны гүйлгээ</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f7f8;color:#183548;margin:3vw;font:14px system-ui}small{color:#416277;letter-spacing:.08em}h1{font-size:26px;margin:12px 0 22px}nav{display:flex;flex-wrap:wrap;gap:10px}input,select,button{padding:10px 13px;font:inherit;color:inherit;border:1px solid #b5cad4;border-radius:6px;background:white}button{cursor:pointer}input{flex:1;min-width:210px}section{border:1px solid #c9dadf;max-height:65vh;overflow:auto;background:white;border-radius:8px}table{width:100%;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums}td,th{padding:9px;white-space:nowrap;text-align:right;border-bottom:1px solid #dce6eb}td:nth-child(-n+4),th:nth-child(-n+4){text-align:left}td:nth-child(2){white-space:normal;min-width:230px}td:first-child{position:sticky;left:0;background:inherit}thead{position:sticky;top:0;z-index:3}th{color:white;background:#233b50}th:nth-child(5),th:nth-child(6){background:#276456}th:nth-child(7),th:nth-child(8){background:#675271}tr{background:white}tbody tr:hover{background:#e7f3f5}thead tr:last-child{background:#dbe9ef;font-weight:bold}p{font-weight:600;color:#355369}footer{line-height:1.7;margin-top:15px;max-width:1000px}.alert{color:#9e4505;background:#fff0d9;font-weight:700}
+</style>
+<small>МОНГОЛ КАШМЕР ХХК　 2024.12.01 – 2026.11.29</small>
+<h1>Барааны гүйлгээ сараар</h1>
+<nav><select id="g" aria-label="Брэнд"></select><input id="q" placeholder="Барааны код, нэрээр хайх"><select id="m" aria-label="Сар"><option value="">Бүх сар</option></select><select id="k"><option>Бүх гүйлгээ</option><option>Авсан</option><option>Зарсан</option><option>Нийлүүлэгчид буцаасан</option><option>Хэрэглэгчээс буцсан</option></select><button id="reset">Шүүлт арилгах</button></nav>
+<p id="info"></p><section><table><thead><tr id="head"></tr><tr id="total"></tr></thead><tbody id="rows"></tbody></table></section>
+<footer>Зөвхөн гүйлгээтэй сарыг харуулав. Буцаалтыг авалт, борлуулалтаас хасаагүй. Ижил кодын гүйлгээг сараар нэгтгэсэн тул аль татан авалтаас борлуулсныг ялгахгүй. Улбар шар нүдэнд 1,000 ба түүнээс дээш тоотой борлуулалтын мөр орсон. Барааны нэгжийг шалгана уу.</footer>
+<script>
+const {data,head,flags}=DATAHERE,$=n=>document.getElementById(n),fmt=new Intl.NumberFormat('en-US',{maximumFractionDigits:2})
+for(const g of Object.keys(data))$('g').add(new Option(g,g))
+for(let i=0;i<24;i++){let m=new Date(Date.UTC(2024,11+i,1)).toISOString().slice(0,7);$('m').add(new Option(m,m))}
+$('g').value='Mood'
+for(let label of ['Код','Барааны нэр','Сар','Нэгж',...head.slice(3)]){let th=document.createElement('th');th.textContent=label;$('head').append(th)}
+function cells(row,a){for(let x of a)row.insertCell().textContent=typeof x==='number'?x?fmt.format(x):'–':x}
+function update(){
+let g=$('g').value,q=$('q').value.toLowerCase().trim(),k=$('k').selectedIndex,m=$('m').value,rows=data[g].filter(r=>(!m||r[2]===m)&&(!k||r[k+3])&&(r[0]+' '+r[1]).toLowerCase().includes(q)).sort((a,b)=>a[0].localeCompare(b[0])||a[2].localeCompare(b[2]))
+let sums=Array(14).fill(0);$('rows').replaceChildren();$('total').replaceChildren()
+for(let r of rows){let tr=$('rows').insertRow();cells(tr,r);if(flags.some(a=>a[0]===g&&a[1].slice(0,7)===r[2]&&a[3]===r[0]))tr.cells[5].className='alert';sums.forEach((v,i)=>sums[i]+=r[i+4])}
+cells($('total'),['Нийт','','','',...sums]);$('info').textContent=g+'　 /　 '+new Set(rows.map(r=>r[0])).size+' код　 /　 '+rows.length+' мөр';document.querySelector('section').scrollTop=0
+}
+document.querySelector('nav').oninput=update;$('reset').onclick=()=>{$('q').value='';$('m').value='';$('k').selectedIndex=0;update()};update()
+</script></html>

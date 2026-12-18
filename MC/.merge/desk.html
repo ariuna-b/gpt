@@ -1,0 +1,48 @@
+<!doctype html><html lang="mn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MM • 11.29 тооллого</title>
+<style>
+*{box-sizing:border-box}body{font:14px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#173146;background:#f4f6f6;margin:0}main{max-width:1460px;margin:auto;padding:3vw}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(23px,3vw,38px);letter-spacing:-1px}small{color:#536b7b}header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:14px 0}button,select,input{font:inherit;border:1px solid #c4d2d5;border-radius:7px;padding:9px 12px;color:inherit;background:white}button,select,tbody tr[data-key],tbody tr[data-brand]{cursor:pointer}button:hover,tr[data-key]:hover,tr[data-brand]:hover{background:#e7f3f2}.on,button.on:hover{background:#135955;color:white;border-color:#135955}input{flex:1;min-width:180px}#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:18px 0}article{background:white;border:1px solid #dce5e5;border-radius:10px;padding:14px}strong{display:block;font-size:22px;font-variant-numeric:tabular-nums}.bad{color:#aa451d}.good{color:#11705e}.box{overflow:auto;max-height:61vh;border-radius:9px;background:white;border:1px solid #dae3e5}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 12px;border-bottom:1px solid #e6ecee;white-space:nowrap}th{background:#1d3a4d;color:white;position:sticky;top:0;font-weight:500}td:first-child,th:first-child,.left{text-align:left}.wrap{white-space:normal;min-width:210px;text-align:left}aside{background:#fff3df;padding:12px 16px;border-radius:8px;margin:12px 0;color:#744012}dialog{width:min(1150px,96vw);border:0;border-radius:14px;color:inherit;padding:22px;max-height:92vh}dialog::backdrop{background:#102b3db0}dialog .box{max-height:45vh}#sub{font-size:15px}#close{float:right}details{margin:18px 0}summary{cursor:pointer;font-weight:600}li{margin:8px 0}@media print{button,.row,dialog{display:none}main{padding:0}.box{max-height:none;overflow:visible}body{font-size:10px}td,th{padding:4px;white-space:normal}th{position:static;color:black}tr{break-inside:avoid}}
+</style><main>
+<header><div><small>MM ШИНЭ АГУУЛАХ　 /　 140114　 /　 №0013</small><h1>Тооллогын зөрүү</h1></div><b>2026.11.29　•　Ариуг оруулаагүй</b></header>
+<p>Брэнд сонгоод барааны мөр дээр дарвал баримт бүрийн хөдөлгөөн, тоолсон нүдийг харна.</p>
+<div class="row" id="cases"><button data-tag="">Бүх бараа</button><button data-tag="Шенян">Шенян · 319 ш</button><button data-tag="Япон">Япон · 233 ш</button><button data-tag="Mood">Mood · 2 авалт</button><button data-tag="Zaya">Zaya · 169 ш</button></div>
+<aside id="why"></aside><div id="stats"></div>
+<div class="row"><button id="home">Брэндээр</button><button id="items">Кодоор</button><select id="brand"><option value="">Бүх брэнд</option></select><select id="mode"><option>Бүх код</option><option>Зөрүүтэй</option><option>Дутагдал</option><option>Илүүдэл</option><option>Тоолсон нь 0</option><option>Тоолоогүй</option></select><input id="query" placeholder="Код, нэр эсвэл баримт хайх"><button id="reset">Цэвэрлэх</button><button id="csv">CSV татах</button></div>
+<p id="info"></p><div class="box" id="list"></div>
+<details><summary>Тооцоолол ба хязгаарлалт</summary>
+<ul><li>MM дансны гүйлгээ 2026.06.22-ноос эхэлсэн. Эхний үлдэгдлийг 0 гэж үзэхэд бүх кодын орлогоос зарлагыг хассан дүн 11.29-ний эцсийн үлдэгдэлтэй таарсан. Нэг өдрийн доторх дарааллыг баримтын дугаараар харуулав.</li>
+<li>Илүүдэл, дутагдлыг код бүрээр тусад нь нэмж тооцов. Өртөг нь Artlab-ын 0013 баримтын дүн. 10 ширхэг илүүдлийн өртөг 0. Өртгийн зөрүү нь батлагдсан хохирол биш.</li>
+<li>Corrected scans 2,637 ш, Urikhan 622 ш. 17 уншилтын код таараагүй. Utas-0001 хоосон. MM-ийн тооллогын жагсаалтад байхгүй 37 кодыг тооцоонд оруулаагүй.</li>
+<li>Дээрх дөрвөн сонголт нь шалгах баримтад орсон кодуудыг харуулна. Дүн нь тухайн кодын бүх хөдөлгөөнийг хамарна. Баримт дээрх тоо болон дутагдлын бага утгыг код тус бүрээр нэмэхэд давхцах тоо гарна. Үүнийг автоматаар хасаагүй.</li></ul></details>
+</main><dialog id="dlg"><button id="close">Хаах ×</button><section id="detail"></section></dialog>
+<script>
+const data=DATAHERE,$=id=>document.getElementById(id),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),num=v=>v==null?'—':v.toLocaleString('en-US',{maximumFractionDigits:2}),sum=(a,k)=>a.reduce((t,r)=>t+(r[k]||0),0),names=['e','a','o','u','net','gain','loss'],heads=['Үлдэгдэл','Тоолсон','Илүүдэл','Дутагдал','Зөрүү','Илүүдэл ₮','Дутагдал ₮']
+const hints={'':'17 уншилт тодорхойгүй. Эхлээд өндөр өртөгтэй бараа, үзэсгэлэнгийн хөдөлгөөн, давхар бүртгэлийг шалгана уу.','Шенян':'10.27-ны №0138, 0139, 0140 авалтын 319 ширхэг бүхэлдээ дутагдалтай давхцана. Илгээсэн жагсаалт, хүлээн авсан баримтыг тулгана уу.','Япон':'09.14-ний №0099 авалтын 233 ширхгээс 207 нь дутагдалтай давхцана. Захиалгын зарлага, хүргэлтийн баримтыг шалгана уу.','Mood':'№0115 ба №0119 авалтын 76 мөрийн код, тоо, дүн ижил. 90 ширхэгийн 86 нь дутагдалтай давхцана. Хоёр удаа бараа ирсэн эсэхийг шалгана уу.','Zaya':'11.23-ны №0132 авалтаар 169 ширхэг орж, 4 ширхэг борлогдсон. Үлдсэн 165 ширхэгийн байршил, тоолсон жагсаалтыг шалгана уу.'}
+let tag='',group=true,shown=[],header=[]
+for(let g of [...new Set(data.map(r=>r.g))].sort())$('brand').add(new Option(g,g))
+function table(h,rows,kind=''){return '<table><thead><tr>'+h.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr '+(kind?'data-'+kind+'="'+esc(r[kind==='key'?1:0])+'"':'')+'>'+r.map((v,i)=>'<td class="'+(typeof v==='string'?(i===2&&kind==='key'||!kind&&i===6?'wrap':'left'):h[i].startsWith('Дутагдал')&&v?'bad':h[i].startsWith('Илүүдэл')&&v?'good':'')+'">'+(typeof v==='string'?esc(v):num(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function draw(){
+let q=$('query').value.toLowerCase().trim(),b=$('brand').value,m=$('mode').selectedIndex
+let a=data.filter(r=>(!tag||r.tag===tag)&&(!b||r.g===b)&&[true,r.net,r.u,r.o,r.a===0&&r.e>0,r.a==null][m]&&(!q||[r.g,r.k,r.name,...r.hist.map(x=>x[1])].join(' ').toLowerCase().includes(q)))
+$('why').textContent=hints[tag];$('home').className=group?'on':'';$('items').className=group?'':'on'
+for(let btn of $('cases').children)btn.className=btn.dataset.tag===tag?'on':''
+$('stats').innerHTML=names.map((k,i)=>'<article><small>'+heads[i]+'</small><strong class="'+(k==='u'||k==='loss'?'bad':k==='o'||k==='gain'?'good':'')+'">'+num(Math.round(sum(a,k)))+'</strong></article>').join('')
+header=[...(group?['Брэнд','Кодын тоо']:['Брэнд','Код','Нэр']),...heads,...(tag?['Баримт, ш','Давхцах, ш']:[])]
+let calc=t=>[...names.map(k=>sum(t,k)),...(tag?[sum(t,'n'),t.reduce((s,r)=>s+Math.min(r.n,r.u||0),0)]:[])]
+shown=group?[...new Set(a.map(r=>r.g))].map(g=>{let t=a.filter(r=>r.g===g);return [g,t.length,...calc(t)]}).sort((x,y)=>y[8]-x[8]):a.map(r=>[r.g,r.k,r.name,...names.map(k=>r[k]),...(tag?[r.n,Math.min(r.n,r.u||0)]:[])])
+$('info').textContent=shown.length+(group?' брэнд':' код')+'　•　Дутагдлын өртгөөр эрэмбэлэв'
+$('list').innerHTML=table(header,shown,group?'brand':'key');$('list').scrollTop=0
+}
+function openItem(k){
+let r=data.find(x=>x.k===k),z=new Map()
+for(let [cell,area] of r.zone){if(!z.has(area))z.set(area,[]);z.get(area).push(cell)}
+$('detail').innerHTML='<small>'+esc(r.g)+'　/　'+esc(k)+'</small><h2>'+esc(r.name)+'</h2><p id="sub">Үлдэгдэл <b>'+num(r.e)+'</b>　 Тоолсон <b>'+num(r.a)+'</b>　 Зөрүү <b>'+num(r.net)+'</b>　 Нэгж өртөг '+num(r.price)+' ₮</p><p>'+([...z].map(([a,v])=>esc(a)+' × '+v.length+' ('+esc(v.join(', '))+')').join(' • ')||'Таарсан уншилт байхгүй')+'</p><div class="box">'+table(['Огноо','Баримт','Төрөл','Тоо ±','Үлдэгдэл','Дүн ₮','Утга'],r.hist)+'</div><small>Нэг өдрийн баримтыг дугаараар эрэмбэлэв. Өдрийн эцсийн үлдэгдлийг ашиглана уу.</small>'
+$('dlg').showModal()
+}
+function reset(t=''){tag=t;group=true;$('brand').value=$('query').value='';$('mode').selectedIndex=0;draw()}
+$('cases').onclick=e=>{if(e.target.dataset.tag!=null)reset(e.target.dataset.tag)}
+$('list').onclick=e=>{let r=e.target.closest('tr');if(!r)return;if(r.dataset.brand){$('brand').value=r.dataset.brand;group=false;draw()}else if(r.dataset.key)openItem(r.dataset.key)}
+$('home').onclick=()=>{group=true;$('brand').value='';draw()};$('items').onclick=()=>{group=false;draw()};$('reset').onclick=()=>reset();$('close').onclick=()=>$('dlg').close()
+for(let id of ['query','mode','brand'])$(id).oninput=()=>{group=false;draw()}
+$('csv').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[header,...shown].map(r=>r.map(v=>'"'+(typeof v==='string'&&/^[=+@-]/.test(v)?"'":'')+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='MM-11-29.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+draw()
+</script></html>

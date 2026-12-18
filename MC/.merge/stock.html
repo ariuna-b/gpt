@@ -1,0 +1,27 @@
+<!doctype html><html lang="mn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Тооллого 2026.11.29</title>
+<style>
+body{font:14px system-ui;background:#f5f7f9;color:#193548;margin:3vw}h1{font-size:25px;margin:8px 0}small{color:#436279;letter-spacing:.08em}p{line-height:1.55}aside{background:#fff1d9;border-left:4px solid #c57c17;padding:14px;margin:18px 0;color:#754508}nav{display:flex;flex-wrap:wrap;gap:10px}input,select,button{border-radius:6px;border:1px solid #b4c7cf;background:white;color:inherit;font:inherit;padding:10px}input{flex:1;min-width:200px}button,tbody tr.pick{cursor:pointer}section{overflow:auto;max-height:57vh;background:white;border:1px solid #d4dfe4;border-radius:8px}table{width:100%;border-spacing:0;font:13px system-ui;font-variant-numeric:tabular-nums}th,td{text-align:right;white-space:nowrap;padding:10px;border-bottom:1px solid #e1e8ec}th{background:#233b50;color:white}thead{position:sticky;top:0}thead tr:last-child{font-weight:700;background:#dcebf2}th:first-child,td:first-child,.txt{text-align:left}.txt{white-space:normal;min-width:130px}tr.pick td:first-child{color:#1b6384;font-weight:600}tbody tr:hover{background:#e9f2f7}.over{background:#ddf3ea;color:#11634b;font-weight:bold}.short{background:#fce9dd;color:#943b10;font-weight:bold}footer{margin:14px 0;color:#425e70;line-height:1.6}
+</style>
+<small>МОНГОЛ КАШМЕР ХХК　 2026.11.29</small><h1>Барааны үлдэгдэл ба тооллогын зөрүү</h1>
+<aside>MM-ийн тооллогод 1,084 кодын тоо тэг байна. Үүнээс гарсан 5,283 ширхэгийн дутагдлыг бодит тооллогоор шалгана уу. Давхардсан Ариугийн 453 ширхэгийг нэг удаа тооцов.</aside>
+<nav><button id="home">Брэндийн дүн</button><select id="g" aria-label="Брэнд"><option value="">Бүх брэнд</option></select><input id="q" placeholder="Код эсвэл нэрээр хайх"><select id="mode"><option>Бүх бараа</option><option>Дутагдал</option><option>Илүүдэл</option><option>MM 0 / шалгах</option><option>Тоогүй код</option></select></nav>
+<p id="note"></p><section><table><thead><tr id="hd"></tr><tr id="tot"></tr></thead><tbody id="body"></tbody></table></section>
+<footer>Байх ёстой тоо = 11-р сарын 29-ний эхний үлдэгдэл + авсан − зарсан − шилжүүлсэн. Илүүдэл, дутагдлыг код тус бүрээр тооцов. Тооллогын жагсаалтад байхгүй 38 код, тоолоогүй нэг кодыг зөрүүнд оруулаагүй.</footer>
+<script>
+const {rows,summary,absent}=DATAHERE,$=id=>document.getElementById(id),fmt=new Intl.NumberFormat('en-US')
+for(let g of summary.map(r=>r[0]).sort())$('g').add(new Option(g,g))
+let detail=false
+const all=rows.concat(absent.map(([g,c,n])=>[g,c,n,null,null,null,null,null,'Жагсаалтад байхгүй',null,null]))
+function draw(){
+let m=$('mode').selectedIndex,g=$('g').value,q=$('q').value.trim().toLowerCase()
+let a=detail?all.filter(r=>(!g||r[0]===g)&&r.slice(0,3).join(' ').toLowerCase().includes(q)&&[true,r[6]>0,r[5]>0,r[8]==='MM 0 / шалгах',r[4]==null][m]).map(r=>r.slice(0,11)):summary
+let h=['Байх ёстой','Тоолсон','Илүүдэл','Дутагдал','Зөрүү'],labels=detail?['Брэнд','Код','Барааны нэр',...h,'Тайлбар','Ариу үлдэгдэл','MM үлдэгдэл']:['Брэнд',...h,'Ариу үлдэгдэл','MM үлдэгдэл','MM 0 шалгах','Тоогүй код']
+for(let id of ['hd','tot','body'])$(id).replaceChildren()
+function fill(tr,row,tag='td'){row.forEach((v,i)=>{let cell=document.createElement(tag);cell.textContent=v==null?'—':typeof v==='number'?fmt.format(v):v;if(detail&&[1,2,8].includes(i))cell.className='txt';if(v>0&&[3,5].includes(i)&&i===(detail?5:3))cell.className='over';if(v>0&&i===(detail?6:4))cell.className='short';tr.append(cell)})}
+fill($('hd'),labels,'th');fill($('tot'),labels.map((_,i)=>!i?'Нийт':detail&&[1,2,8].includes(i)?'':a.some(r=>r[i]!=null)?a.reduce((s,r)=>s+(r[i]||0),0):null))
+for(let r of a){let tr=$('body').insertRow();fill(tr,r);if(!detail){tr.className='pick';tr.onclick=()=>{$('g').value=r[0];detail=true;draw()}}}
+$('note').textContent=detail?a.length+' код   /   '+(g||'Бүх брэнд'):'Брэндийн нэр дээр дарж барааны код тус бүрийн зөрүүг харна уу.'
+document.querySelector('section').scrollTop=0
+}
+document.querySelector('nav').oninput=()=>{detail=true;draw()};$('home').onclick=()=>{$('q').value=$('g').value='';$('mode').selectedIndex=0;detail=false;draw()};draw()
+</script></html>

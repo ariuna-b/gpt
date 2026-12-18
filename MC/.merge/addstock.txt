@@ -1,0 +1,15 @@
+const stock=JSON.parse(fs.readFileSync('.merge/stock.json'))
+function addstock(w,g){
+const a=stock.rows.filter(x=>x[0]===g).map(x=>[...x.slice(1,9),...x.slice(13)])
+const n=a.length
+for(const [b,k,name] of stock.absent)if(b===g)a.push([k,name,...Array(5).fill(null),'Жагсаалтад байхгүй',...Array(8).fill(null)])
+const r=sheet(w,'Тооллого',g+'    •    2026.11.29','MM 0013 + Ариу 0014. Хоосон тоог зөрүүнд оруулаагүй. 17 уншилтын код тодорхойгүй.',['Код','Барааны нэр','Байх ёстой','Тоолсон','Илүүдэл','Дутагдал','Зөрүү','Тайлбар',...['Ариу','MM'].flatMap(x=>['эхний','авсан','зарсан','шилжүүлсэн'].map(y=>x+' '+y))],a,[25,Math.max(48,...a.map(x=>x[1].length*1.15)),16,15,14,15,14,29],2,true)
+if(n){
+r(6,4,n).formulas=a.slice(0,n).map((_,j)=>{let i=j+6;return ['=J'+i+'+K'+i+'-L'+i+'-M'+i+'+N'+i+'+O'+i+'-P'+i+'-Q'+i]})
+r(6,6,n,3).formulas=a.slice(0,n).map((_,j)=>{let i=j+6;return ['MAX(E'+i+'-D'+i+',0)','MAX(D'+i+'-E'+i+',0)','E'+i+'-D'+i].map(v=>'=IF(ISNUMBER(E'+i+'),'+v+',"")')})
+}
+r(4,2).values=[['Нийт']]
+r(4,4,1,5).formulas=[Array.from('DEFGH',c=>'=SUM('+c+'6:'+c+(5+a.length)+')')]
+r(4,2,1,8).format.fill='#DCECF2';r(4,2,1,8).format.font={...font,bold:true};r(4,2).format.rowHeight=22
+for(let j of [6,7])r(6,j,a.length).conditionalFormats.add('cellIs',{operator:'greaterThan',formula:0,format:{fill:j===6?'#DEF3EB':'#FCE9DD'}})
+}
