@@ -27,6 +27,8 @@ jobs:
           java-version: 17
       - run: npm ci --legacy-peer-deps --no-audit
       - run: npx expo prebuild --platform android --no-install
+      - name: Use the runner's installed JDK 17
+        run: sed -i '/org.gradle.toolchains.foojay-resolver-convention/d' node_modules/@react-native/gradle-plugin/settings.gradle.kts
       - working-directory: android
         run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --max-workers=2
       - run: |
