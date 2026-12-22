@@ -1,0 +1,7 @@
+const esbuild=require('esbuild'),fs=require('fs'),path=require('path');
+const out=process.argv[2]||'preview';
+const result=esbuild.buildSync({stdin:{contents:"import React from 'react'; import {createRoot} from 'react-dom/client'; import App from './App';createRoot(document.querySelector('#root')).render(<App/>);",loader:'jsx',resolveDir:process.cwd()},bundle:true,write:false,loader:{'.js':'jsx'},resolveExtensions:['.web.js','.js','.json'],alias:{'react-native':'react-native-web','expo-location':'./src/previewLocation.js','react-native-svg':'./src/svgPreview.js'},define:{__DEV__:'false','process.env':'{}','process.env.NODE_ENV':'"production"'},minify:true});
+fs.mkdirSync(out,{recursive:true});
+fs.writeFileSync(path.join(out,'cashmere-time.html'),`<!doctype html><html lang="mn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Монгол ноолуур · Ирц</title>
+<style>${fs.readFileSync("node_modules/leaflet/dist/leaflet.css")}</style><script>${fs.readFileSync("node_modules/leaflet/dist/leaflet.js")}</script>
+<style>body{margin:0;background:#e5ece9;display:grid;place-items:center;height:100dvh}#root{display:flex;flex-direction:column;width:min(100vw,414px);height:min(100dvh,844px);overflow:hidden;background:white;box-shadow:0 15px 60px #1233}@media(min-width:450px){#root{border-radius:28px}}</style><div id="root"></div><script>${result.outputFiles[0].text.replaceAll('</script','<\\/script')}</script></html>`);

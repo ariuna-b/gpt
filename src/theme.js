@@ -22,15 +22,35 @@ export const C = {
   shadow: '#182E2614',
 };
 
-export const TASKS = ['Spinning', 'Weaving', 'Finishing', 'Quality', 'Office'];
+export const TASKS = [
+  'WaterPlants',
+  'CleanFloor',
+  'Dusting',
+  'Labels',
+  'LabelStickers',
+  'ReceiveGoods',
+  'SendGoods',
+  'PrepareGoods',
+  'OpenStock',
+  'TidyStorage',
+  'DressMannequin',
+  'RearrangeShop',
+];
 
 // Keep the company’s existing Firestore values independent of the display language.
 const labels = {
-  Spinning: 'Ээрэх',
-  Weaving: 'Нэхэх',
-  Finishing: 'Боловсруулалт',
-  Quality: 'Чанарын хяналт',
-  Office: 'Захиргаа',
+  WaterPlants: 'Цэцэг услах',
+  CleanFloor: 'Шал цэвэрлэх',
+  Dusting: 'Тоос арчих',
+  Labels: 'Шошго зүүх',
+  LabelStickers: 'Шошгон дээр наалт наах',
+  ReceiveGoods: 'Бараа хүлээн авах',
+  SendGoods: 'Бараа илгээх',
+  PrepareGoods: 'Бараа бэлтгэх',
+  OpenStock: 'Хүлээн авсан бараа дэлгэх',
+  TidyStorage: 'Агуулах эмхлэх',
+  DressMannequin: 'Манекен хувцаслах',
+  RearrangeShop: 'Тавилга, барааны байрлал өөрчлөх',
   Production: 'Үйлдвэрлэл',
   Operations: 'Үйл ажиллагаа',
   employee: 'Ажилтан',
@@ -43,11 +63,10 @@ export function areaLabel(value) {
 }
 
 export const TASK_COLORS = {
-  Spinning: C.camel,
-  Weaving: C.blue,
-  Finishing: C.rust,
-  Quality: C.sage,
-  Office: C.lilac,
+  WaterPlants: C.sage, CleanFloor: C.blue, Dusting: C.camel,
+  Labels: C.lilac, LabelStickers: C.rust, ReceiveGoods: C.forestLight,
+  SendGoods: C.blue, PrepareGoods: C.camel, OpenStock: C.sage,
+  TidyStorage: C.lilac, DressMannequin: C.rust, RearrangeShop: C.forestLight,
 };
 
 export function startOfDay(date = new Date()) {

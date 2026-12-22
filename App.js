@@ -16,6 +16,7 @@ import {
   View,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Location from 'expo-location';
 import { Icon, Threads } from './src/Art';
 import {
   onAuthStateChanged,
@@ -23,7 +24,9 @@ import {
   signInWithEmailAndPassword,
   signOut,
 } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import Store from './src/Store';
+import {distance,validZone} from './src/zone';
+import { doc, getDoc, getDocFromServer, updateDoc, onSnapshot, setDoc } from 'firebase/firestore';
 import { auth, db, firebaseConfigured } from './src/firebase';
 import {
   addManualEntry,
@@ -51,23 +54,25 @@ import {
 } from './src/theme';
 
 const DEMO_KEY = 'mongolian-cashmere-time-demo-v1';
+const SHOP_GEOFENCE_KEY = 'mongolian-cashmere-shop-geofence-v1';
+const DEFAULT_GEOFENCE = { latitude: 47.9184, longitude: 106.9177, radiusMeters: 100 };
 const DEMO_PEOPLE = [
-  { uid: 'demo-nomin', name: 'Э. Номин', department: 'Quality', role: 'Manager', active: true },
-  { uid: 'demo-anu', name: 'Т. Ану', department: 'Spinning', role: 'Production', active: true },
-  { uid: 'demo-enkhjin', name: 'Б. Энхжин', department: 'Finishing', role: 'Production', active: true },
-  { uid: 'demo-munkh', name: 'Б. Мөнхбаяр', department: 'Weaving', role: 'Production', active: true },
-  { uid: 'demo-saraa', name: 'Ц. Сарангэрэл', department: 'Office', role: 'Operations', active: true },
+  { uid: 'demo-nomin', name: 'Э. Номин', department: 'ReceiveGoods', role: 'Manager', active: true },
+  { uid: 'demo-anu', name: 'Т. Ану', department: 'CleanFloor', role: 'Production', active: true },
+  { uid: 'demo-enkhjin', name: 'Б. Энхжин', department: 'Labels', role: 'Production', active: true },
+  { uid: 'demo-munkh', name: 'Б. Мөнхбаяр', department: 'PrepareGoods', role: 'Production', active: true },
+  { uid: 'demo-saraa', name: 'Ц. Сарангэрэл', department: 'TidyStorage', role: 'Operations', active: true },
 ];
 
 function makeDemoEntries() {
   const monday = startOfWeek();
   const samples = [
-    { id: 'sample-1', employeeId: 'demo-nomin', employeeName: 'Э. Номин', task: 'Quality', note: 'Ширхэгтийн чанар шалгасан', hours: 4.5, workDate: addDays(monday, 0), source: 'manual' },
-    { id: 'sample-2', employeeId: 'demo-nomin', employeeName: 'Э. Номин', task: 'Office', note: 'Үйлдвэрлэлийн төлөвлөгөө гаргасан', hours: 3.5, workDate: addDays(monday, 1), source: 'manual' },
-    { id: 'sample-3', employeeId: 'demo-anu', employeeName: 'Т. Ану', task: 'Spinning', note: '', hours: 6.25, workDate: addDays(monday, 2), source: 'manual' },
-    { id: 'sample-4', employeeId: 'demo-munkh', employeeName: 'Б. Мөнхбаяр', task: 'Weaving', note: 'Нэхмэлийн машин тохируулсан', hours: 5, workDate: addDays(monday, 3), source: 'manual' },
-    { id: 'sample-5', employeeId: 'demo-enkhjin', employeeName: 'Б. Энхжин', task: 'Finishing', note: '', hours: 4.75, workDate: addDays(monday, 3), source: 'manual' },
-    { id: 'sample-6', employeeId: 'demo-saraa', employeeName: 'Ц. Сарангэрэл', task: 'Office', note: '', hours: 4, workDate: addDays(monday, 4), source: 'manual' },
+    { id: 'sample-1', employeeId: 'demo-nomin', employeeName: 'Э. Номин', task: 'ReceiveGoods', note: 'Шинэ бараа хүлээн авсан', hours: 4.5, workDate: addDays(monday, 0), source: 'manual' },
+    { id: 'sample-2', employeeId: 'demo-nomin', employeeName: 'Э. Номин', task: 'TidyStorage', note: 'Агуулах эмхэлсэн', hours: 3.5, workDate: addDays(monday, 1), source: 'manual' },
+    { id: 'sample-3', employeeId: 'demo-anu', employeeName: 'Т. Ану', task: 'CleanFloor', note: '', hours: 6.25, workDate: addDays(monday, 2), source: 'manual' },
+    { id: 'sample-4', employeeId: 'demo-munkh', employeeName: 'Б. Мөнхбаяр', task: 'PrepareGoods', note: 'Захиалга бэлтгэсэн', hours: 5, workDate: addDays(monday, 3), source: 'manual' },
+    { id: 'sample-5', employeeId: 'demo-enkhjin', employeeName: 'Б. Энхжин', task: 'Labels', note: '', hours: 4.75, workDate: addDays(monday, 3), source: 'manual' },
+    { id: 'sample-6', employeeId: 'demo-saraa', employeeName: 'Ц. Сарангэрэл', task: 'TidyStorage', note: '', hours: 4, workDate: addDays(monday, 4), source: 'manual' },
   ];
   // Keep the demo useful on any day without showing future attendance.
   const today = startOfDay();
@@ -79,7 +84,7 @@ function makeDemoEntries() {
     const logged = totalHours(samples.filter(e => e.employeeId === 'demo-nomin' && entryDay(e) === dateKey(day)));
     if (hours > logged) samples.push({
       id: 'sample-day-' + offset, employeeId: 'demo-nomin', employeeName: 'Э. Номин',
-      task: offset % 2 ? 'Quality' : 'Finishing', note: offset % 2 ? 'Утасны чанар шалгасан' : 'Ороолтын захиалга',
+      task: offset % 2 ? 'ReceiveGoods' : 'Labels', note: offset % 2 ? 'Утасны чанар шалгасан' : 'Ороолтын захиалга',
       hours: hours - logged, workDate: day, source: 'manual',
     });
   }
@@ -87,7 +92,7 @@ function makeDemoEntries() {
 }
 
 const DEMO_SHIFTS = [
-  { id: 'demo-anu', employeeId: 'demo-anu', employeeName: 'Т. Ану', department: 'Spinning', task: 'Spinning', clockedInAt: Date.now() - 1000 * 60 * 60 * 2 - 1000 * 60 * 14 },
+  { id: 'demo-anu', employeeId: 'demo-anu', employeeName: 'Т. Ану', department: 'CleanFloor', task: 'CleanFloor', clockedInAt: Date.now() - 1000 * 60 * 60 * 2 - 1000 * 60 * 14 },
 ];
 
 function valueDate(value) {
@@ -220,8 +225,8 @@ function TaskChips({ value, onChange, light = false }) {
 function BottomNav({ activeTab, onChange }) {
   const tabs = [
     { id: 'home', label: 'Нүүр' },
-    { id: 'time', label: 'Миний цаг' },
-    { id: 'team', label: 'Баг' },
+    { id: 'time', label: 'Ирц' },
+    { id: 'team', label: 'Байгууллага' },
   ];
   return (
     <View style={styles.bottomNav}>
@@ -353,10 +358,10 @@ function AddTimeModal({ visible, initialTask, onClose, onSave, busy, error }) {
         <View style={styles.modalSheet}>
           <View style={styles.sheetHandle} />
           <View style={styles.modalTitleRow}>
-            <View><Text style={styles.modalEyebrow}>МИНИЙ ЦАГ</Text><Text style={styles.modalTitle}>Цаг нэмэх</Text></View>
+            <View><Text style={styles.modalEyebrow}>МИНИЙ ЦАГ</Text><Text style={styles.modalTitle}>Цагийн хүсэлт</Text></View>
             <Pressable accessibilityRole="button" accessibilityLabel="Хаах" onPress={onClose} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable>
           </View>
-          <Text style={styles.fieldLabel}>АЖЛЫН ТӨРӨЛ</Text>
+          <ScrollView keyboardShouldPersistTaps="handled"><Text style={styles.fieldLabel}>АЖЛЫН ТӨРӨЛ</Text>
           <TaskChips value={task} onChange={setTask} light />
           <View style={styles.formRow}>
             <View style={styles.formHalf}>
@@ -372,7 +377,7 @@ function AddTimeModal({ visible, initialTask, onClose, onSave, busy, error }) {
           <TextInput accessibilityLabel="Тайлбар" value={note} onChangeText={setNote} placeholder="Та ямар ажил хийсэн бэ?" placeholderTextColor={C.faint} style={[styles.input, styles.noteInput]} maxLength={120} />
           <Text style={styles.retentionHint}>Цагийн бүртгэлийг нэг жил хадгална.</Text>
           {localError || error ? <Text accessibilityRole="alert" style={styles.formError}>{localError || error}</Text> : null}
-          <PrimaryButton title={busy ? 'Хадгалж байна…' : 'Хадгалах'} onPress={submit} disabled={busy} style={styles.saveButton} />
+          <PrimaryButton title={busy ? 'Хадгалж байна…' : 'Илгээх'} onPress={submit} disabled={busy} style={styles.saveButton} /></ScrollView>
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -389,7 +394,7 @@ export default function App() {
   const [entries, setEntries] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [shifts, setShifts] = useState([]);
-  const [selectedTask, setSelectedTask] = useState('Finishing');
+  const [selectedTask, setSelectedTask] = useState('ReceiveGoods');
   const [now, setNow] = useState(Date.now());
   const [addModal, setAddModal] = useState(false);
   const [savingEntry, setSavingEntry] = useState(false);
@@ -422,14 +427,14 @@ export default function App() {
           AsyncStorage.setItem(DEMO_KEY, JSON.stringify({ entries: initialEntries, shifts: DEMO_SHIFTS }));
         }
         setEmployees(DEMO_PEOPLE);
-        setEmployee(DEMO_PEOPLE[0]);
+        setEmployee(DEMO_PEOPLE[Platform.OS==='web' && window.location.hash!=='#manager'?2:0]);
         setDemoReady(true);
       }).catch(() => {
         const initialEntries = makeDemoEntries();
         setEntries(initialEntries);
         setShifts(DEMO_SHIFTS);
         setEmployees(DEMO_PEOPLE);
-        setEmployee(DEMO_PEOPLE[0]);
+        setEmployee(DEMO_PEOPLE[Platform.OS==='web' && window.location.hash!=='#manager'?2:0]);
         setDemoReady(true);
       });
       return () => { mounted = false; };
@@ -504,7 +509,7 @@ export default function App() {
   const activeShift = shifts.find((shift) => shift.id === employee?.uid || shift.employeeId === employee?.uid) || null;
   const currentWeekEntries = useMemo(() => entries.filter((entry) => {
     const date = valueDate(entry.workDate);
-    return date && date >= week && date < addDays(week, 7);
+    return (!entry.status||entry.status==='approved') && date && date >= week && date < addDays(week, 7);
   }), [entries, week]);
   const ownEntries = useMemo(() => currentWeekEntries.filter((entry) => entry.employeeId === employee?.uid), [currentWeekEntries, employee?.uid]);
   const weekTotal = totalHours(ownEntries) + activeHoursForWeek(activeShift, week, now);
@@ -543,6 +548,42 @@ export default function App() {
     }
   };
 
+  const [shop,setShop]=useState(null);
+  const [point,setPoint]=useState(null);
+  const manager=['manager','Manager'].includes(employee?.role);
+  useEffect(()=>{
+    setShop(null);setPoint(null);
+    if(!employee)return;
+    if(demoMode){
+      AsyncStorage.getItem(SHOP_GEOFENCE_KEY).then(raw=>setShop(raw?JSON.parse(raw):{...DEFAULT_GEOFENCE,schedule:{},news:''}));
+      return;
+    }
+    return onSnapshot(doc(db,'settings','shop'),snap=>setShop(snap.data()||null),()=>setShop(null));
+  },[employee?.uid]);
+  async function saveShop(next){
+    if(!manager||!validZone(next))throw Error('Байршил болон радиусаа шалгана уу.');
+    if(demoMode)await AsyncStorage.setItem(SHOP_GEOFENCE_KEY,JSON.stringify(next));
+    else await setDoc(doc(db,'settings','shop'),next);
+    setShop(next);setNotice('Тохиргоог хадгаллаа.');
+  }
+  async function locate(){
+    if(Platform.OS==='web'&&demoMode){
+      const p={latitude:47.91861,longitude:106.9177};setPoint(p);return p;
+    }
+    setPoint(null);
+    if((await Location.requestForegroundPermissionsAsync()).status!=='granted')throw Error('Байршлын зөвшөөрөл шаардлагатай.');
+    const {coords:{latitude,longitude}}=await Location.getCurrentPositionAsync({accuracy:Location.Accuracy.High});
+    const p={latitude,longitude};setPoint(p);return p;
+  }
+  const requests=entries.filter(e=>e.status==='pending'&&(manager||e.employeeId===employee?.uid));
+  const monthEntries=entries.filter(e=>e.employeeId===employee?.uid&&(!e.status||e.status==='approved')&&entryDay(e).slice(0,7)===todayKey.slice(0,7));
+  async function decide(entry,status){
+    if(!manager)return;
+    try{
+      if(demoMode)setEntries(prev=>prev.map(e=>e.id===entry.id?{...e,status}:e));
+      else await updateDoc(doc(db,'timeEntries',entry.id),{status});
+    }catch(e){setNotice(niceError(e))}
+  }
   const clockAction = async () => {
     if (!employee || clockBusy) return;
     setClockBusy(true);
@@ -571,6 +612,8 @@ export default function App() {
         }
         setNotice('Ээлжийн цагийг хадгаллаа.');
       } else if (demoMode) {
+        const inside = await verifyArrivalLocation();
+        if (!inside) return;
         setShifts((previous) => [...previous, {
           id: employee.uid,
           employeeId: employee.uid,
@@ -581,6 +624,8 @@ export default function App() {
         }]);
         setNotice('');
       } else {
+        const inside = await verifyArrivalLocation();
+        if (!inside) return;
         await startShift(db, employee, selectedTask);
         setNotice('');
       }
@@ -589,6 +634,15 @@ export default function App() {
     } finally {
       setClockBusy(false);
     }
+  };
+
+  const verifyArrivalLocation = async () => {
+    const p=await locate();
+    const zone=demoMode?shop:(await getDocFromServer(doc(db,'settings','shop'))).data();
+    if(!validZone(zone))throw Error('Менежер дэлгүүрийн байршлыг тохируулаагүй байна.');
+    const meters=distance(zone,p);
+    if(!(meters<=zone.radiusMeters))throw Error('Та зөвшөөрөгдсөн бүсээс гадна байна. Зай '+Math.ceil(meters)+' м.');
+    return true;
   };
 
   const saveManualEntry = async (entry) => {
@@ -602,7 +656,7 @@ export default function App() {
           employeeName: employee.name,
           ...entry,
           workDate: new Date(`${entry.date}T12:00:00`),
-          source: 'manual',
+          source: 'manual', status: 'pending',
         }, ...previous]);
       } else {
         await addManualEntry(db, employee, entry);
@@ -610,7 +664,7 @@ export default function App() {
       setAddModal(false);
       setWeek(startOfWeek(new Date(`${entry.date}T12:00:00`)));
       setActiveTab('time');
-      setNotice('Ажилласан цагийг нэмлээ.');
+      setNotice('Хүсэлт илгээлээ.');
     } catch (error) {
       setEntryError(niceError(error));
     } finally {
@@ -665,276 +719,13 @@ export default function App() {
   return (
     <SafeAreaView style={styles.root}>
       <StatusBar barStyle="dark-content" backgroundColor={C.cream} />
-      <View style={styles.topBar}>
-        <LogoLockup compact />
-        {demoMode && <Text style={styles.demoRibbonText}>Туршилт</Text>}
-        <Pressable onPress={handleSignOut} style={styles.avatarButton} accessibilityRole="button" accessibilityLabel="Миний бүртгэл">
-          <Text style={styles.avatarText}>{initials(employee?.name)}</Text>
-        </Pressable>
-      </View>
-      {notice ? (
-        <Pressable onPress={() => setNotice('')} style={styles.notice}>
-          <Text accessibilityLiveRegion="polite" style={styles.noticeText}>{notice}</Text><Text style={styles.noticeClose}>×</Text>
-        </Pressable>
-      ) : null}
-      <ScrollView key={activeTab} style={styles.scroll} contentContainerStyle={styles.pageContent} showsVerticalScrollIndicator={false}>
-        {activeTab === 'home' ? (
-          <HomeScreen
-            employee={employee}
-            activeShift={activeShift}
-            selectedTask={selectedTask}
-            onSelectTask={setSelectedTask}
-            onClock={clockAction}
-            clockBusy={clockBusy}
-            now={now}
-            week={week}
-            weekTotal={weekTotal}
-            entries={currentWeekEntries}
-            ownEntries={ownEntries}
-            todayEntries={todayEntries}
-            onGoTime={() => setActiveTab('time')}
-            onAdd={() => { setEntryError(''); setAddModal(true); }}
-          />
-        ) : null}
-        {activeTab === 'time' ? (
-          <TimeScreen
-            employee={employee}
-            week={week}
-            onChangeWeek={setWeek}
-            entries={currentWeekEntries}
-            onAdd={() => { setEntryError(''); setAddModal(true); }}
-            onDelete={deleteTimeEntry}
-            activeShift={activeShift}
-            now={now}
-          />
-        ) : null}
-        {activeTab === 'team' ? (
-          <TeamScreen employees={employees} shifts={shifts} weekEntries={currentWeekEntries} week={week} onAdd={() => { setEntryError(''); setAddModal(true); }} />
-        ) : null}
-      </ScrollView>
+      {notice?<Pressable onPress={()=>setNotice('')} style={styles.notice}><Text style={styles.noticeText}>{notice} ×</Text></Pressable>:null}
+      <Store key={employee.uid} {...{employee,employees,shifts,selectedTask,setSelectedTask,shop,point,manager,saveShop,locate,clockAction,clockBusy,activeShift,week,setWeek,ownEntries,weekTotal,now,activeTab,switchTab,demoMode,handleSignOut,setNotice}}
+        initial={DEFAULT_GEOFENCE} {...{requests,decide,monthEntries}} onAdd={()=>{setEntryError('');setAddModal(true)}} onDelete={deleteTimeEntry}
+        weekControl={<WeekSwitcher week={week} onChange={setWeek}/>}/>
       <BottomNav activeTab={activeTab} onChange={switchTab} />
       <AddTimeModal visible={addModal} initialTask={selectedTask} onClose={() => setAddModal(false)} onSave={saveManualEntry} busy={savingEntry} error={entryError} />
     </SafeAreaView>
-  );
-}
-
-function HomeScreen({ employee, activeShift, selectedTask, onSelectTask, onClock, clockBusy, now, week, weekTotal, entries, ownEntries, todayEntries, onGoTime, onAdd }) {
-  const [narrow, setNarrow] = useState(false);
-  const dailyHours = Array.from({ length: 7 }, (_, index) => {
-    const date = addDays(week, index);
-    const logged = totalHours(ownEntries.filter((entry) => entryDay(entry) === dateKey(date)));
-    const running = activeShift && dateKey(valueDate(activeShift.clockedInAt)) === dateKey(date) && week.toDateString() === startOfWeek().toDateString()
-      ? Math.max(0, (now - valueDate(activeShift.clockedInAt).getTime()) / 3600000)
-      : 0;
-    return logged + running;
-  });
-  const maxBar = Math.max(7, ...dailyHours);
-  const recent = [...entries].sort((a, b) => valueDate(b.workDate) - valueDate(a.workDate)).slice(0, 4);
-  const firstName = employee?.name?.trim().replace(/^[А-ЯӨҮA-Z]\.\s*/i, '').split(' ')[0] || 'ажилтан';
-
-  return (
-    <>
-      <View style={styles.greetingBlock} onLayout={event => setNarrow(event.nativeEvent.layout.width < 340)}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.greeting}>Сайн уу, {firstName}!</Text>
-          <Text style={styles.dateLine}>{formatDate(new Date())}</Text>
-        </View>
-        {!narrow && <Pill tone="camel">{areaLabel(employee?.department || 'Production')}</Pill>}
-      </View>
-
-      <View style={styles.clockCard}>
-        <View pointerEvents="none" style={[styles.clockDecor, narrow && { width: '36%' }]}><Threads /></View>
-        <View style={styles.clockCardTop}>
-          <View><Text style={styles.cardEyebrowLight}>МИНИЙ ЭЭЛЖ</Text><Text style={styles.clockLabel}>{activeShift ? 'Ажиллаж байна' : 'Ажил эхлүүлэх'}</Text></View>
-          <View style={[styles.livePill, activeShift && styles.livePillOn]}><View style={[styles.liveDot, activeShift && styles.liveDotOn]} /><Text style={[styles.liveText, activeShift && styles.liveTextOn]}>{activeShift ? 'ЭХЭЛСЭН' : 'ЭХЛЭЭГҮЙ'}</Text></View>
-        </View>
-        <Text style={[styles.timerText, narrow && { fontSize: 33 }]}>{activeShift ? formatTimer(valueDate(activeShift.clockedInAt), now) : '00:00:00'}</Text>
-        <Text style={styles.clockSub}>{activeShift ? areaLabel(activeShift.task) : 'Ажлын төрлөө сонгоно уу'}</Text>
-        {!activeShift ? <TaskChips value={selectedTask} onChange={onSelectTask} /> : null}
-        <PrimaryButton
-          title={activeShift ? 'Ээлжээ дуусгаж хадгалах' : 'Ээлжээ эхлүүлэх'}
-          icon={activeShift ? 'stop' : 'play'}
-          onPress={onClock}
-          disabled={clockBusy}
-          style={[styles.clockButton, activeShift && styles.clockOutButton]}
-          textStyle={styles.clockButtonText}
-        />
-        {activeShift && <Text style={styles.clockFoot}>Эхэлсэн цаг · {formatDate(valueDate(activeShift.clockedInAt), 'time')}</Text>}
-      </View>
-
-      <View style={styles.statsRow}>
-        <View style={styles.statCard}>
-          <View style={styles.statHeader}><Icon name="time" size={17} color={C.forestLight}/><Text style={styles.statCaption}>Энэ 7 хоног</Text></View>
-          <Text style={[styles.statValue, narrow && { fontSize: 17 }]}>{formatHours(weekTotal)}</Text>
-          <View style={styles.progressTrack}><View style={[styles.progressFill, { width: `${Math.min(100, weekTotal / 40 * 100)}%` }]} /></View>
-          <Text style={styles.progressHint}>{weekTotal >= 40 ? '40 цагт хүрлээ' : formatHours(40 - weekTotal) + ' үлдсэн'}</Text>
-        </View>
-        <View style={[styles.statCard, styles.statCardWarm]}>
-          <View style={styles.statHeader}><Icon name="calendar" size={17} color="#975B2C"/><Text style={styles.statCaption}>Өнөөдөр</Text></View>
-          <Text style={[styles.statValue, narrow && { fontSize: 17 }]}>{formatHours(totalHours(todayEntries))}</Text>
-          <Pressable accessibilityRole="button" onPress={onAdd} hitSlop={8} style={styles.logAction}><Icon name="plus" size={16} color="#86542B"/><Text style={styles.smallStatLine}>Цаг нэмэх</Text></Pressable>
-        </View>
-      </View>
-
-      <Card>
-        <View style={styles.cardHeaderRow}>
-          <View style={{ flex: 1 }}><Text style={styles.cardTitle}>7 хоногийн тойм</Text><Text style={styles.cardSubtitle}>{weekLabel(week)}</Text></View>
-          <Pressable accessibilityRole="button" onPress={onGoTime} hitSlop={8}><Text style={styles.textAction}>Дэлгэрэнгүй ›</Text></Pressable>
-        </View>
-        <View style={styles.chartRow}>
-          {dailyHours.map((hours, index) => {
-            const day = addDays(week, index);
-            const isToday = dateKey(day) === dateKey(new Date());
-            const isFuture = day > startOfDay(new Date());
-            return (
-              <View key={dateKey(day)} style={styles.chartDay}>
-                <Text style={[styles.chartValue, isToday && styles.chartValueToday]}>{hours ? (hours < 0.1 ? '<0.1' : +hours.toFixed(2)) : ''}</Text>
-                <View style={styles.barTrack}><View style={[styles.barFill, { height: `${hours ? Math.max(12, hours / maxBar * 100) : 0}%`, backgroundColor: isToday ? C.camel : C.forestLight }]} /></View>
-                <Text style={[styles.chartDayLabel, isToday && styles.chartDayToday, isFuture && styles.chartDayFuture]}>{formatDate(day, 'short')}</Text>
-              </View>
-            );
-          })}
-        </View>
-      </Card>
-
-      <View style={styles.sectionTitleRow}>
-        <Text style={styles.sectionTitle}>Сүүлийн бүртгэлүүд</Text>
-      </View>
-      <Card style={styles.recentCard}>
-        {recent.length ? recent.map((entry, index) => (
-          <TimeEntryRow key={entry.id} entry={entry} showEmployee={entry.employeeId !== employee?.uid} last={index === recent.length - 1} />
-        )) : <EmptyState title="Цаг бүртгээгүй байна" copy="Ээлжээ эхлүүлэх эсвэл ажилласан цагаа нэмнэ үү." />}
-        {entries.length > 4 ? <Pressable onPress={onGoTime} style={styles.viewAllButton}><Text style={styles.textAction}>Миний бүртгэлийг харах ›</Text></Pressable> : null}
-      </Card>
-    </>
-  );
-}
-
-function Card({ children, style }) {
-  return <View style={[styles.card, style]}>{children}</View>;
-}
-
-function TimeScreen({ employee, week, onChangeWeek, entries, onAdd, onDelete, activeShift, now }) {
-  const ownEntries = entries.filter((entry) => entry.employeeId === employee?.uid).sort((a, b) => valueDate(b.workDate) - valueDate(a.workDate));
-  const total = totalHours(ownEntries) + activeHoursForWeek(activeShift, week, now);
-  const daily = Array.from({ length: 7 }, (_, index) => addDays(week, index)).reverse();
-  return (
-    <>
-      <View style={styles.pageHeading}>
-        <Text style={styles.pageEyebrow}>ЦАГИЙН БҮРТГЭЛ</Text>
-        <View style={styles.pageTitleRow}><Text style={styles.pageTitle}>Миний цаг</Text><Pressable accessibilityLabel="Цаг нэмэх" accessibilityRole="button" onPress={onAdd} style={styles.addCircle}><Icon name="plus" color={C.white} /></Pressable></View>
-        <Text style={styles.pageSubtitle}>Өдөр бүрийн ээлж, ажилласан цаг</Text>
-      </View>
-      <Card style={styles.weekCard}>
-        <WeekSwitcher week={week} onChange={onChangeWeek} />
-        <View style={styles.weekTotalBlock}>
-          <View><Text style={styles.weekTotalCaption}>НИЙТ АЖИЛЛАСАН ЦАГ</Text><Text style={styles.weekTotal}>{formatHours(total)}</Text></View>
-          <View style={styles.weekTarget}><Text style={styles.weekTargetValue}>{Math.min(100, Math.round(total / 40 * 100))}%</Text><Text style={styles.weekTargetLabel}>40 цагаас</Text></View>
-        </View>
-        <View style={styles.progressTrackLarge}><View style={[styles.progressFill, { width: `${Math.min(100, total / 40 * 100)}%` }]} /></View>
-      </Card>
-      {daily.map((date) => {
-        const dayEntries = ownEntries.filter((entry) => entryDay(entry) === dateKey(date));
-        if (!dayEntries.length && date > startOfDay(new Date())) return null;
-        return (
-          <View key={dateKey(date)} style={styles.dayGroup}>
-            <View style={styles.dayHeading}>
-              <Text style={styles.dayDate}>{formatDate(date, 'row')}</Text>
-              <Text style={styles.dayHours}>{dayEntries.length ? formatHours(totalHours(dayEntries)) : '—'}</Text>
-            </View>
-            {dayEntries.length ? (
-              <Card style={styles.dayEntriesCard}>
-                {dayEntries.map((entry, index) => (
-                  <View key={entry.id} style={styles.entryWithDelete}>
-                    <View style={styles.entryGrow}><TimeEntryRow entry={entry} last={index === dayEntries.length - 1} compact /></View>
-                    <Pressable onPress={() => onDelete(entry)} style={styles.deleteEntry} hitSlop={6} accessibilityRole="button" accessibilityLabel="Бүртгэл устгах"><Icon name="trash" size={17} color="#9E594A" /></Pressable>
-                  </View>
-                ))}
-              </Card>
-            ) : (
-              <View style={styles.emptyDay}><Text style={styles.emptyDayText}>Цаг бүртгээгүй</Text></View>
-            )}
-          </View>
-        );
-      })}
-      {!ownEntries.length ? <Card style={styles.weekEmpty}><EmptyState title="Энэ долоо хоногт бүртгэл алга" copy="Ажилласан цагаа нэмэх эсвэл нүүр хуудаснаас ээлжээ эхлүүлнэ үү." /></Card> : null}
-      <Text style={styles.retentionFooter}>Цагийн бүртгэлийг нэг жил хадгална.</Text>
-    </>
-  );
-}
-
-function TeamScreen({ employees, shifts, weekEntries, onAdd, week }) {
-  const onShiftIds = new Set(shifts.map((shift) => shift.employeeId || shift.id));
-  const people = [...employees].sort((a, b) => {
-    const activeDifference = Number(onShiftIds.has(b.uid || b.id)) - Number(onShiftIds.has(a.uid || a.id));
-    return activeDifference || (a.name || '').localeCompare(b.name || '');
-  });
-  const activeCount = people.filter((person) => onShiftIds.has(person.uid || person.id)).length;
-  const teamHours = totalHours(weekEntries);
-  return (
-    <>
-      <View style={styles.pageHeading}>
-        <Text style={styles.pageEyebrow}>АЖИЛТНУУДЫН ИРЦ</Text>
-        <View style={styles.pageTitleRow}><Text style={styles.pageTitle}>Манай баг</Text><Pressable accessibilityLabel="Цаг нэмэх" accessibilityRole="button" onPress={onAdd} style={styles.addCircle}><Icon name="plus" color={C.white} /></Pressable></View>
-        <Text style={styles.pageSubtitle}>Одоо ажиллаж буй хүмүүс, долоо хоногийн цаг</Text>
-        <Text style={styles.teamPeriod}>{weekLabel(week)}</Text>
-      </View>
-      <View style={styles.teamSummary}>
-        <View style={styles.teamSummaryCell}><Text style={styles.teamSummaryValue}>{employees.length}</Text><Text style={styles.teamSummaryLabel}>АЖИЛТАН</Text></View>
-        <View style={styles.teamSummaryDivider} />
-        <View style={styles.teamSummaryCell}><Text style={styles.teamSummaryValue}>{activeCount}<Text style={styles.activeSlash}> / {employees.length}</Text></Text><Text style={styles.teamSummaryLabel}>АЖИЛЛАЖ БУЙ</Text></View>
-        <View style={styles.teamSummaryDivider} />
-        <View style={styles.teamSummaryCell}><Text style={styles.teamSummaryValue}>{Math.round(teamHours)}<Text style={styles.activeSlash}> ц</Text></Text><Text style={styles.teamSummaryLabel}>НИЙТ ЦАГ</Text></View>
-      </View>
-      <SectionTitle title="Ажилтнууд" />
-      <Card style={styles.peopleCard}>
-        {people.map((person, index) => {
-          const id = person.uid || person.id;
-          const shift = shifts.find((item) => (item.employeeId || item.id) === id);
-          const hours = totalHours(weekEntries.filter((entry) => entry.employeeId === id));
-          return (
-            <View key={id} style={[styles.personRow, index === people.length - 1 && styles.personLast]}>
-              <View style={[styles.personAvatar, { backgroundColor: avatarColor(index) }]}><Text style={styles.personAvatarText}>{initials(person.name)}</Text></View>
-              <View style={styles.personInfo}><Text style={styles.personName}>{person.name}</Text><Text style={styles.personRole}>{areaLabel(shift?.task || person.department || person.role)}</Text></View>
-              <View style={styles.personMeta}>
-                <Text style={styles.personHours}>{formatHours(hours)}</Text>
-                <View style={[styles.presenceRow, shift && styles.presenceRowActive]}><View style={[styles.presenceDot, shift && styles.presenceDotActive]} /><Text style={[styles.presenceText, shift && styles.presenceTextActive]}>{shift ? 'Ажиллаж байна' : 'Ээлжгүй'}</Text></View>
-              </View>
-            </View>
-          );
-        })}
-        {!people.length ? <EmptyState title="Багийн гишүүд хараахан бүртгэгдээгүй байна" copy="Ажилтны мэдээллийг удирдлагаар бүртгүүлнэ үү." /> : null}
-      </Card>
-    </>
-  );
-}
-
-function avatarColor(index) {
-  return [C.camelLight, C.blueLight, C.rustLight, C.mint, C.lilacLight][index % 5];
-}
-
-function TimeEntryRow({ entry, showEmployee = false, last = false, compact = false }) {
-  const hue = TASK_COLORS[entry.task] || C.sage;
-  const date = valueDate(entry.workDate);
-  return (
-    <View style={[styles.timeEntryRow, compact && styles.timeEntryRowCompact, last && styles.timeEntryRowLast]}>
-      <View style={[styles.entryColor, { backgroundColor: hue }]} />
-      <View style={styles.entryDetails}>
-        <Text style={styles.entryTask}>{areaLabel(entry.task || 'Office')}</Text>
-        <Text style={styles.entryMeta}>{showEmployee ? `${entry.employeeName || 'Ажилтан'} · ` : ''}{compact ? (entry.note || (entry.source === 'clock' ? 'Ээлжийн цаг' : 'Гараар нэмсэн')) : `${formatDate(date, 'weekday')}${entry.note ? ` · ${entry.note}` : ''}`}</Text>
-      </View>
-      <Text style={styles.entryHours}>{formatHours(Number(entry.hours || 0))}</Text>
-    </View>
-  );
-}
-
-function EmptyState({ title, copy }) {
-  return (
-    <View style={styles.emptyState}>
-      <View style={styles.emptyIcon}><Text style={styles.emptyIconText}>◷</Text></View>
-      <Text style={styles.emptyTitle}>{title}</Text>
-      <Text style={styles.emptyCopy}>{copy}</Text>
-    </View>
   );
 }
 
@@ -943,6 +734,11 @@ const styles = StyleSheet.create({
   loadingRoot: { flex: 1, backgroundColor: C.cream, alignItems: 'center', justifyContent: 'center' },
   loadingText: { color: C.muted, marginTop: 12, fontSize: 14 },
   topBar: { minHeight: 64, paddingHorizontal: 17, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  profileHeader: { flexDirection: 'row', alignItems: 'center', gap: 11 },
+  profileAvatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.mint, borderWidth: 2, borderColor: C.sage, alignItems: 'center', justifyContent: 'center' },
+  profileAvatarText: { color: C.forest, fontWeight: '800', fontSize: 13 },
+  greetingText: { color: C.muted, fontSize: 12, fontWeight: '600' },
+  profileName: { color: C.ink, fontSize: 19, fontWeight: '800', marginTop: 1 },
   logoLockup: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   brandMark: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: C.forest, overflow: 'hidden' },
   brandMarkSmall: { width: 36, height: 36, borderRadius: 12 },
@@ -1007,6 +803,16 @@ const styles = StyleSheet.create({
   progressHint: { color: C.faint, fontSize: 11, marginTop: 6 },
   smallStatLine: { color: '#7D4C23', fontSize: 12, fontWeight: '700' },
   card: { backgroundColor: C.paper, borderRadius: 19, borderWidth: 1, borderColor: '#EDEAE2', paddingHorizontal: 16, paddingVertical: 17, marginBottom: 14, shadowColor: C.shadow, shadowOpacity: 1, shadowRadius: 13, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
+  locationCard: { paddingVertical: 17, borderRadius: 22 },
+  locationTitle: { color: C.ink, fontSize: 20, fontWeight: '800' },
+  locationCopy: { color: C.muted, fontSize: 13, lineHeight: 19, marginTop: 6 },
+  locationMap: { height: 120, borderRadius: 15, marginTop: 12, backgroundColor: '#DCEBED', alignItems: 'center', justifyContent: 'center' },
+  locationPin: { fontSize: 30 },
+  locationShop: { color: C.forest, fontWeight: '800', marginTop: 3 },
+  locationMeta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 13 },
+  locationLabel: { color: C.ink, fontSize: 15, fontWeight: '700' },
+  locationValue: { color: C.forest, fontSize: 17, fontWeight: '800' },
+  locationStatus: { color: C.muted, fontSize: 12, marginTop: 8 },
   cardHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   cardTitle: { color: C.ink, fontSize: 15, fontWeight: '700' },
   cardSubtitle: { color: C.muted, fontSize: 12, marginTop: 4 },

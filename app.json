@@ -9,6 +9,7 @@
     "ios": {
       "supportsTablet": false,
       "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Ирсэн цагийг зөвхөн дэлгүүрийн зөвшөөрөгдсөн радиуст бүртгэхэд байршил ашиглана.",
         "CFBundleDevelopmentRegion": "mn",
         "CFBundleLocalizations": ["mn"]
       },
@@ -16,6 +17,7 @@
     },
     "android": {
       "package": "com.mongoliancashmere.time",
+      "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"],
       "adaptiveIcon": {
         "backgroundColor": "#173D32"
       }

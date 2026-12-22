@@ -30,11 +30,11 @@ service cloud.firestore {
         ])
         && request.resource.data.keys().hasOnly([
           'employeeId', 'employeeName', 'task', 'note', 'hours', 'workDate', 'createdAt',
-          'source', 'startedAt', 'endedAt'
+          'source', 'startedAt', 'endedAt', 'status'
         ])
         && request.resource.data.employeeId == request.auth.uid
         && request.resource.data.employeeName is string
-        && request.resource.data.task in ['Spinning', 'Weaving', 'Finishing', 'Quality', 'Office']
+        && request.resource.data.task in ['WaterPlants','CleanFloor','Dusting','Labels','LabelStickers','ReceiveGoods','SendGoods','PrepareGoods','OpenStock','TidyStorage','DressMannequin','RearrangeShop']
         && request.resource.data.note is string
         && request.resource.data.hours is number
         && request.resource.data.hours > 0
@@ -43,9 +43,27 @@ service cloud.firestore {
         && request.resource.data.workDate <= request.time
         && isWithinRetention(request.resource.data.workDate)
         && request.resource.data.createdAt is timestamp
-        && request.resource.data.source in ['manual', 'clock'];
+        && ((request.resource.data.source == 'manual' && request.resource.data.status == 'pending'
+          && !request.resource.data.keys().hasAny(['startedAt','endedAt']))
+          || (request.resource.data.source == 'clock'
+            && !request.resource.data.keys().hasAny(['status'])
+            && exists(/databases/$(database)/documents/activeShifts/$(request.auth.uid))
+            && !existsAfter(/databases/$(database)/documents/activeShifts/$(request.auth.uid))
+            && request.resource.data.startedAt == get(/databases/$(database)/documents/activeShifts/$(request.auth.uid)).data.clockedInAt));
     }
 
+    function shopManager() {
+      return isActiveEmployee() && get(employeePath()).data.role in ['manager','Manager'];
+    }
+    match /settings/shop {
+      allow read: if isActiveEmployee();
+      allow create, update: if shopManager()
+        && request.resource.data.keys().hasOnly(['latitude','longitude','radiusMeters','schedule','news'])
+        && request.resource.data.latitude is number && request.resource.data.latitude >= -90 && request.resource.data.latitude <= 90
+        && request.resource.data.longitude is number && request.resource.data.longitude >= -180 && request.resource.data.longitude <= 180
+        && request.resource.data.radiusMeters is int && request.resource.data.radiusMeters > 0
+        && request.resource.data.schedule is map && request.resource.data.news is string;
+    }
     match /employees/{employeeId} {
       allow get, list: if isActiveEmployee();
       // Employee profiles are provisioned by the company in the Firebase console.
@@ -59,7 +77,9 @@ service cloud.firestore {
         && (isManager() || isWithinRetention(resource.data.workDate));
 
       allow create: if isActiveEmployee() && validNewEntry();
-      allow update: if false;
+      allow update: if shopManager() && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['approved','rejected'];
       allow delete: if isActiveEmployee()
         && ((resource.data.employeeId == request.auth.uid && isWithinRetention(resource.data.workDate))
           || (isManager() && !isWithinRetention(resource.data.workDate)));
@@ -67,13 +87,14 @@ service cloud.firestore {
 
     match /activeShifts/{employeeId} {
       allow read: if isActiveEmployee();
-      allow create, update: if isActiveEmployee()
+      allow create: if isActiveEmployee()
+        && exists(/databases/$(database)/documents/settings/shop)
         && employeeId == request.auth.uid
         && request.resource.data.keys().hasOnly(['employeeId', 'employeeName', 'department', 'task', 'clockedInAt'])
         && request.resource.data.employeeId == request.auth.uid
         && request.resource.data.employeeName is string
         && request.resource.data.department is string
-        && request.resource.data.task in ['Spinning', 'Weaving', 'Finishing', 'Quality', 'Office']
+        && request.resource.data.task in ['WaterPlants','CleanFloor','Dusting','Labels','LabelStickers','ReceiveGoods','SendGoods','PrepareGoods','OpenStock','TidyStorage','DressMannequin','RearrangeShop']
         && request.resource.data.clockedInAt is timestamp
         && request.resource.data.clockedInAt == request.time;
       allow delete: if isActiveEmployee() && employeeId == request.auth.uid;

@@ -35,8 +35,9 @@ function entryDateForWeek(weekStart) {
 }
 
 export function subscribeWeekEntries(db, weekStart, onData, onError) {
-  const from = entryDateForWeek(weekStart);
-  const to = addDays(weekStart, 7);
+  const today = new Date();
+  const from = entryDateForWeek(new Date(Math.min(+weekStart,+new Date(today.getFullYear(),today.getMonth(),1))));
+  const to = new Date(Math.max(+addDays(weekStart,7),+addDays(today,1)));
   const entriesQuery = query(
     collection(db, 'timeEntries'),
     where('workDate', '>=', Timestamp.fromDate(from)),
@@ -109,7 +110,7 @@ export async function addManualEntry(db, employee, entry) {
     hours: entry.hours,
     workDate: Timestamp.fromDate(new Date(`${entry.date}T00:00:00.000Z`)),
     createdAt: serverTimestamp(),
-    source: 'manual',
+    source: 'manual', status: 'pending',
   });
 }
 
