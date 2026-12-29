@@ -4,6 +4,8 @@
   "private": true,
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
+    "build": "node build-web.cjs",
+    "deploy": "npm run build && npx firebase-tools deploy --only firestore:rules,hosting --project mc-time-mn-4826",
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios"

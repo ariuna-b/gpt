@@ -1,4 +1,8 @@
 node_modules/
+.firebase/
+.wrangler/
+push-secrets.json
+firebase-debug.log
 .expo/
 dist/
 .env

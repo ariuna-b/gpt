@@ -23,6 +23,7 @@ export const C = {
 };
 
 export const TASKS = [
+  'LayoutChanged',
   'WaterPlants',
   'CleanFloor',
   'Dusting',
@@ -39,6 +40,8 @@ export const TASKS = [
 
 // Keep the company’s existing Firestore values independent of the display language.
 const labels = {
+  LayoutChanged: 'Байршил өөрчилсөн',
+  Shift: 'Ажилласан цаг',
   WaterPlants: 'Цэцэг услах',
   CleanFloor: 'Шал цэвэрлэх',
   Dusting: 'Тоос арчих',

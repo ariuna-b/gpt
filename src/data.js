@@ -72,7 +72,7 @@ export async function startShift(db, employee, task) {
   });
 }
 
-export async function stopShift(db, employee, shift) {
+export async function stopShift(db, employee, shift, request = null) {
   const shiftRef = doc(db, 'activeShifts', employee.uid);
   const newEntry = doc(collection(db, 'timeEntries'));
 
@@ -81,21 +81,24 @@ export async function stopShift(db, employee, shift) {
     if (!current.exists()) throw new Error('Ээлж олдсонгүй. Аппаа дахин нээгээд оролдоно уу.');
     const currentShift = current.data();
     const startedAt = currentShift.clockedInAt?.toDate?.() || new Date(shift.clockedInAt);
-    const endedAt = new Date();
+    if (!currentShift.clockedInAt.isEqual(shift.clockedInAt)) throw Error('Ээлж өөрчлөгдсөн байна. Дахин шалгана уу.');
+    const endedAt = request?.end || new Date();
     const hours = (endedAt - startedAt) / 3600000;
     if (hours <= 0) throw new Error('Ээлжийн хугацаа хэт богино байна. Түр хүлээгээд дахин оролдоно уу.');
+    if (hours > 24) throw new Error('Ээлж 24 цагаас хэтэрсэн байна. Менежертэй холбогдоно уу.');
 
     transaction.set(newEntry, {
       employeeId: employee.uid,
       employeeName: employee.name,
       task: currentShift.task || 'Office',
-      note: '',
+      note: request?.reason || '',
       hours,
       workDate: Timestamp.fromDate(storedWorkDate(startedAt)),
-      startedAt: Timestamp.fromDate(startedAt),
+      startedAt: currentShift.clockedInAt,
       endedAt: Timestamp.fromDate(endedAt),
       createdAt: serverTimestamp(),
       source: 'clock',
+      ...(request ? {status:'pending'} : {}),
     });
     transaction.delete(shiftRef);
   });

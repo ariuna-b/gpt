@@ -17,7 +17,7 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
-import { Icon, Threads } from './src/Art';
+import { Icon } from './src/Art';
 import {
   onAuthStateChanged,
   sendPasswordResetEmail,
@@ -25,9 +25,10 @@ import {
   signOut,
 } from 'firebase/auth';
 import Store from './src/Store';
+import {disablePush} from './src/Push';
 import {distance,validZone} from './src/zone';
-import { doc, getDoc, getDocFromServer, updateDoc, onSnapshot, setDoc } from 'firebase/firestore';
-import { auth, db, firebaseConfigured } from './src/firebase';
+import { doc, runTransaction, getDocFromServer, updateDoc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
+import { auth, db, firebaseConfigured, googleLogin } from './src/firebase';
 import {
   addManualEntry,
   cleanExpiredEntries,
@@ -40,7 +41,6 @@ import {
 } from './src/data';
 import {
   addDays,
-  areaLabel,
   C,
   dateKey,
   formatDate,
@@ -48,8 +48,6 @@ import {
   formatTimer,
   startOfDay,
   startOfWeek,
-  TASKS,
-  TASK_COLORS,
   weekLabel,
 } from './src/theme';
 
@@ -155,7 +153,7 @@ function LogoLockup({ compact = false }) {
     <View style={styles.logoLockup}>
       <BrandMark small={compact} />
       <View>
-        <Text style={[styles.brandName, compact && styles.brandNameCompact]}>МОНГОЛ НООЛУУР</Text>
+        <Text style={[styles.brandName, compact && styles.brandNameCompact]}>Mongolian Cashmere</Text>
         <Text style={styles.brandSub}>ЦАГИЙН БҮРТГЭЛ</Text>
       </View>
     </View>
@@ -196,28 +194,6 @@ function SectionTitle({ title, action, onAction }) {
     <View style={styles.sectionTitleRow}>
       <Text style={styles.sectionTitle}>{title}</Text>
       {action ? <Pressable onPress={onAction} hitSlop={10}><Text style={styles.textAction}>{action}</Text></Pressable> : null}
-    </View>
-  );
-}
-
-function TaskChips({ value, onChange, light = false }) {
-  return (
-    <View style={styles.taskChipRow}>
-      {TASKS.map((task) => {
-        const selected = value === task;
-        return (
-          <Pressable
-            key={task}
-            accessibilityRole="button"
-            accessibilityState={{ selected }}
-            onPress={() => onChange(task)}
-            style={[styles.taskChip, light && styles.taskChipLight, selected && (light ? styles.taskChipDark : styles.taskChipSelected)]}
-          >
-            <View style={[styles.taskDot, { backgroundColor: TASK_COLORS[task] }]} />
-            <Text style={[styles.taskChipText, selected !== light && styles.taskChipTextSelected]}>{areaLabel(task)}</Text>
-          </Pressable>
-        );
-      })}
     </View>
   );
 }
@@ -277,7 +253,12 @@ function LoginScreen({ onLogin, busy, error, onForgot }) {
       <View style={styles.loginCard}>
         <View style={styles.loginEyebrow}><View style={styles.eyebrowDot} /><Text style={styles.eyebrowText}>АЖИЛТНЫ БҮРТГЭЛ</Text></View>
         <Text style={styles.loginTitle}>Сайн байна уу?</Text>
-        <Text style={styles.loginCopy}>«Монгол ноолуур» компанийн ажилтны эрхээр нэвтэрнэ үү.</Text>
+        <Text style={styles.loginCopy}>«Mongolian Cashmere» компанийн ажилтны эрхээр нэвтэрнэ үү.</Text>
+        {Platform.OS === 'web' ? <>
+          <Text style={styles.loginCopy}>Анх нэвтрэхэд таны нэр, имэйл хаяг менежерт очно. Зөвшөөрөл авсны дараа дахин нэвтэрнэ үү.</Text>
+          {error ? <Text accessibilityRole="alert" style={styles.formError}>{error}</Text> : null}
+          <PrimaryButton title={busy ? 'Нэвтэрч байна…' : 'Google-ээр нэвтрэх'} disabled={busy} onPress={() => onLogin()} style={styles.loginButton} />
+        </> : <>
         <Text style={styles.fieldLabel}>АЖЛЫН ЦАХИМ ШУУДАН</Text>
         <TextInput
           value={email}
@@ -304,8 +285,9 @@ function LoginScreen({ onLogin, busy, error, onForgot }) {
         <Pressable onPress={() => onForgot(email.trim())} style={styles.forgotButton}>
           <Text style={styles.textAction}>Нууц үгээ мартсан уу?</Text>
         </Pressable>
+        </>}
       </View>
-      <Text style={styles.loginFoot}>Зөвхөн «Монгол ноолуур» компанийн ажилтнуудад зориулав.</Text>
+      <Text style={styles.loginFoot}>Зөвхөн «Mongolian Cashmere» компанийн ажилтнуудад зориулав.</Text>
     </SafeAreaView>
   );
 }
@@ -361,8 +343,7 @@ function AddTimeModal({ visible, initialTask, onClose, onSave, busy, error }) {
             <View><Text style={styles.modalEyebrow}>МИНИЙ ЦАГ</Text><Text style={styles.modalTitle}>Цагийн хүсэлт</Text></View>
             <Pressable accessibilityRole="button" accessibilityLabel="Хаах" onPress={onClose} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable>
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled"><Text style={styles.fieldLabel}>АЖЛЫН ТӨРӨЛ</Text>
-          <TaskChips value={task} onChange={setTask} light />
+          <ScrollView keyboardShouldPersistTaps="handled">
           <View style={styles.formRow}>
             <View style={styles.formHalf}>
               <Text style={styles.fieldLabel}>ОГНОО</Text>
@@ -394,14 +375,16 @@ export default function App() {
   const [entries, setEntries] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [shifts, setShifts] = useState([]);
-  const [selectedTask, setSelectedTask] = useState('ReceiveGoods');
+  const selectedTask = 'Shift';
   const [now, setNow] = useState(Date.now());
+  const calendarDay=dateKey(now);
   const [addModal, setAddModal] = useState(false);
   const [savingEntry, setSavingEntry] = useState(false);
   const [entryError, setEntryError] = useState('');
   const [notice, setNotice] = useState('');
   const [demoReady, setDemoReady] = useState(false);
   const [clockBusy, setClockBusy] = useState(false);
+  const [departure,setDeparture] = useState(null);
 
   const demoMode = !firebaseConfigured;
 
@@ -447,13 +430,35 @@ export default function App() {
         return;
       }
       try {
-        const profile = await getDoc(doc(db, 'employees', user.uid));
-        if (!profile.exists() || !profile.data().active) {
+        const profile = await runTransaction(db, async transaction => {
+          const ref = doc(db, 'employees', user.uid);
+          const existing = await transaction.get(ref);
+          if (existing.exists()) return existing.data();
+          const email = user.email;
+          if (!user.emailVerified || !email || Platform.OS !== 'web') return null;
+          const request = doc(db,'accessRequests',user.uid);
+          const prior = await transaction.get(request);
+          const invite = email.endsWith('@gmail.com') ? doc(db, 'staffInvites', email) : null;
+          const pending = invite && await transaction.get(invite);
+          if (!pending?.exists()) {
+            if(!prior.exists())transaction.set(request,{
+              name:(user.displayName || email.split('@')[0]).slice(0,80),email,requestedAt:serverTimestamp()
+            });
+            return {waiting:true};
+          }
+          const staff = {name: pending.data().name, email, role:'employee', active:true};
+          transaction.set(ref, staff);
+          transaction.delete(invite);
+          if(prior.exists())transaction.delete(request);
+          return staff;
+        });
+        if (auth.currentUser?.uid !== user.uid) return;
+        if (!profile?.active) {
           await signOut(auth);
-          setLoginError('Таны ажилтны эрх идэвхгүй байна. Удирдлагадаа хандана уу.');
+          setLoginError(profile?.waiting ? 'Нэвтрэх хүсэлт менежерт очсон. Зөвшөөрөл авсны дараа дахин нэвтэрнэ үү.' : 'Таны ажилтны эрх идэвхгүй байна. Удирдлагадаа хандана уу.');
           setEmployee(null);
         } else {
-          setEmployee({ uid: user.uid, ...profile.data() });
+          setEmployee({ uid: user.uid, ...profile });
           setLoginError('');
         }
       } catch (error) {
@@ -476,7 +481,7 @@ export default function App() {
     const unsubEmployees = subscribeEmployees(db, setEmployees, (error) => setNotice(niceError(error)));
     const unsubShifts = subscribeShifts(db, setShifts, (error) => setNotice(niceError(error)));
     return () => { unsubEntries(); unsubEmployees(); unsubShifts(); };
-  }, [employee?.uid, week.getTime()]);
+  }, [employee?.uid, week.getTime(),calendarDay]);
 
   useEffect(() => {
     if (!firebaseConfigured || !employee) return;
@@ -507,6 +512,8 @@ export default function App() {
   }, [employee?.uid]);
 
   const activeShift = shifts.find((shift) => shift.id === employee?.uid || shift.employeeId === employee?.uid) || null;
+  const shiftKey = activeShift ? employee.uid + ':' + +valueDate(activeShift.clockedInAt) : '';
+  useEffect(()=>{setDeparture(null)},[shiftKey]);
   const currentWeekEntries = useMemo(() => entries.filter((entry) => {
     const date = valueDate(entry.workDate);
     return (!entry.status||entry.status==='approved') && date && date >= week && date < addDays(week, 7);
@@ -517,34 +524,43 @@ export default function App() {
   const todayEntries = ownEntries.filter((entry) => entryDay(entry) === todayKey);
 
   useEffect(() => {
-    if (!activeShift) return undefined;
     setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
+    const timer = setInterval(() => setNow(Date.now()), activeShift?1000:30000);
+    const refresh=()=>setNow(Date.now());
+    if(Platform.OS==='web')document.addEventListener('visibilitychange',refresh);
+    return () => {
+      clearInterval(timer);
+      if(Platform.OS==='web')document.removeEventListener('visibilitychange',refresh);
+    };
   }, [activeShift]);
 
   const doLogin = async (email, password) => {
     setLoginBusy(true);
     setLoginError('');
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      if (Platform.OS === 'web') await googleLogin();
+      else await signInWithEmailAndPassword(auth, email, password);
     } catch (error) {
-      setLoginError(niceError(error));
+      if (error.code !== 'auth/popup-closed-by-user') setLoginError(
+        error.code === 'auth/popup-blocked' ? 'Хөтөч дээрээ шинэ цонх нээхийг зөвшөөрөөд дахин оролдоно уу.' : niceError(error));
     } finally {
       setLoginBusy(false);
     }
   };
 
   const forgotPassword = async (email) => {
+    const notify = (title, message) => Platform.OS === 'web'
+      ? setLoginError(title + ' ' + message)
+      : Alert.alert(title, message, [{ text: 'За' }]);
     if (!email) {
-      Alert.alert('Ажлын цахим шуудангийн хаягаа оруулна уу', 'Хаягаа оруулаад «Нууц үгээ мартсан уу?» дээр дахин дарна уу.', [{ text: 'За' }]);
+      notify('Ажлын цахим шуудангийн хаягаа оруулна уу', 'Хаягаа оруулаад «Нууц үгээ мартсан уу?» дээр дахин дарна уу.');
       return;
     }
     try {
       await sendPasswordResetEmail(auth, email);
-      Alert.alert('Нууц үг сэргээх холбоос илгээлээ', 'Цахим шуудангаа шалгана уу.', [{ text: 'За' }]);
+      notify('Нууц үг сэргээх холбоос илгээлээ', 'Цахим шуудангаа шалгана уу.');
     } catch (error) {
-      Alert.alert('Холбоос илгээж чадсангүй', niceError(error), [{ text: 'За' }]);
+      notify('Холбоос илгээж чадсангүй', niceError(error));
     }
   };
 
@@ -584,21 +600,34 @@ export default function App() {
       else await updateDoc(doc(db,'timeEntries',entry.id),{status});
     }catch(e){setNotice(niceError(e))}
   }
-  const clockAction = async () => {
+  const clockAction = async (request = null) => {
     if (!employee || clockBusy) return;
+    if (request && (!activeShift || request.key!==shiftKey)) return;
     setClockBusy(true);
+    setNotice('');
     try {
       if (activeShift) {
+        if (!request) {
+          const end = new Date();
+          try {
+            await verifyArrivalLocation();
+          } catch (error) {
+            if (!error.locationWarning) throw error;
+            setDeparture({key:shiftKey,end,reason:error.message});
+            return;
+          }
+        }
         if (demoMode) {
           const startedAt = new Date(activeShift.clockedInAt);
-          const endedAt = new Date();
+          const endedAt = request?.end || new Date();
           const hours = (endedAt - startedAt) / 3600000;
           const entry = {
             id: `entry-${Date.now()}`,
             employeeId: employee.uid,
             employeeName: employee.name,
             task: activeShift.task,
-            note: '',
+            note: request?.reason || '',
+            ...(request ? {status:'pending'} : {}),
             hours,
             workDate: startOfDay(startedAt),
             startedAt,
@@ -608,9 +637,10 @@ export default function App() {
           setEntries((previous) => [entry, ...previous]);
           setShifts((previous) => previous.filter((shift) => shift.employeeId !== employee.uid && shift.id !== employee.uid));
         } else {
-          await stopShift(db, employee, activeShift);
+          await stopShift(db, employee, activeShift, request);
         }
-        setNotice('Ээлжийн цагийг хадгаллаа.');
+        setDeparture(null);
+        setNotice(request?'Хүсэлт илгээлээ. Менежер зөвшөөрсний дараа цагт нэмэгдэнэ.':'Ээлжийн цагийг хадгаллаа.');
       } else if (demoMode) {
         const inside = await verifyArrivalLocation();
         if (!inside) return;
@@ -630,18 +660,23 @@ export default function App() {
         setNotice('');
       }
     } catch (error) {
-      setNotice(niceError(error));
+      const message=error.code==='permission-denied'?'Цаг хадгалагдсангүй. Ээлжийн огноо, үргэлжилсэн хугацааг шалгаад менежертэй холбогдоно уу.':niceError(error);
+      if(request)setDeparture({...request,error:message});
+      else setNotice(message);
     } finally {
       setClockBusy(false);
     }
   };
 
   const verifyArrivalLocation = async () => {
-    const p=await locate();
+    let p;
+    try {p=await locate()} catch(error){
+      throw Object.assign(Error(niceError(error)),{locationWarning:true});
+    }
     const zone=demoMode?shop:(await getDocFromServer(doc(db,'settings','shop'))).data();
     if(!validZone(zone))throw Error('Менежер дэлгүүрийн байршлыг тохируулаагүй байна.');
     const meters=distance(zone,p);
-    if(!(meters<=zone.radiusMeters))throw Error('Та зөвшөөрөгдсөн бүсээс гадна байна. Зай '+Math.ceil(meters)+' м.');
+    if(!(meters<=zone.radiusMeters))throw Object.assign(Error('Та зөвшөөрөгдсөн бүсээс гадна байна. Дэлгүүрээс '+Math.ceil(meters)+' м зайтай байна.'),{locationWarning:true});
     return true;
   };
 
@@ -692,6 +727,13 @@ export default function App() {
   };
 
   const handleSignOut = () => {
+    if(!demoMode && Platform.OS==='web'){
+      if(window.confirm('Бүртгэлээс гарах уу?')){
+        disablePush(employee.uid).catch(()=>{});
+        signOut(auth);
+      }
+      return;
+    }
     if (demoMode) {
       Alert.alert('Туршилтын горим', 'Та жишээ мэдээлэлтэй ажиллаж байна. Өөрчлөлт компанийн бүртгэлд орохгүй.', [{ text: 'За' }]);
       return;
@@ -720,10 +762,24 @@ export default function App() {
     <SafeAreaView style={styles.root}>
       <StatusBar barStyle="dark-content" backgroundColor={C.cream} />
       {notice?<Pressable onPress={()=>setNotice('')} style={styles.notice}><Text style={styles.noticeText}>{notice} ×</Text></Pressable>:null}
-      <Store key={employee.uid} {...{employee,employees,shifts,selectedTask,setSelectedTask,shop,point,manager,saveShop,locate,clockAction,clockBusy,activeShift,week,setWeek,ownEntries,weekTotal,now,activeTab,switchTab,demoMode,handleSignOut,setNotice}}
+      <Store key={employee.uid} {...{employee,employees,shifts,shop,point,manager,saveShop,locate,clockAction,clockBusy,activeShift,week,setWeek,ownEntries,weekTotal,now,activeTab,switchTab,demoMode,handleSignOut,setNotice}}
         initial={DEFAULT_GEOFENCE} {...{requests,decide,monthEntries}} onAdd={()=>{setEntryError('');setAddModal(true)}} onDelete={deleteTimeEntry}
         weekControl={<WeekSwitcher week={week} onChange={setWeek}/>}/>
       <BottomNav activeTab={activeTab} onChange={switchTab} />
+      {departure && <Modal visible transparent animationType="slide" onRequestClose={()=>!clockBusy&&setDeparture(null)}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalScrim}/>
+          <View style={styles.modalSheet}>
+            <View style={styles.sheetHandle}/>
+            <Text style={styles.modalTitle}>Явах цагийн хүсэлт илгээх үү?</Text>
+            <Text style={styles.loginCopy}>{departure.reason}</Text>
+            <Text style={styles.loginCopy}>Хүсэлт илгээвэл ээлж {formatDate(departure.end,'time')}-д дуусна. Менежер зөвшөөрсний дараа ажлын цагт нэмэгдэнэ. Болиход ээлж үргэлжилнэ.</Text>
+            {!!departure.error&&<Text style={styles.formError}>{departure.error}</Text>}
+            <PrimaryButton disabled={clockBusy} title={clockBusy?'Илгээж байна…':'Хүсэлт илгээх'} onPress={()=>clockAction(departure)} style={styles.loginButton}/>
+            <Pressable disabled={clockBusy} style={styles.forgotButton} onPress={()=>setDeparture(null)}><Text style={styles.textAction}>Болих</Text></Pressable>
+          </View>
+        </View>
+      </Modal>}
       <AddTimeModal visible={addModal} initialTask={selectedTask} onClose={() => setAddModal(false)} onSave={saveManualEntry} busy={savingEntry} error={entryError} />
     </SafeAreaView>
   );

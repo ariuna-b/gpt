@@ -1,4 +1,23 @@
 {
+  "hosting": [{
+    "site": "mc-time-mn-4826",
+    "public": "dist/staff",
+    "headers": [{
+      "source": "**",
+      "headers": [
+        {"key": "Cache-Control", "value": "no-cache"},
+        {"key": "X-Frame-Options", "value": "DENY"},
+        {"key": "Permissions-Policy", "value": "geolocation=(self)"}
+      ]
+    }]
+  }, {
+    "site": "mctime",
+    "redirects": [{
+      "source": "**",
+      "destination": "https://mc-time-mn-4826.web.app/",
+      "type": 302
+    }]
+  }],
   "firestore": {
     "rules": "firestore.rules"
   }

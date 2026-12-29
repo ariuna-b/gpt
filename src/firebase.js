@@ -32,3 +32,4 @@ if (firebaseConfigured) {
 }
 
 export { auth, db };
+export const googleLogin = null;

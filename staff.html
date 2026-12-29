@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="mn">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mongolian Cashmere · Ирц</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/leaflet.css">
+<style>
+body{margin:0;background:#e5ece9;font:16px system-ui;color:#153e35}
+#root{display:flex;flex-direction:column;margin:auto;max-width:540px;height:100vh;height:100dvh;overflow:hidden;background:white}
+#root>p{margin:auto;padding:24px}
+</style>
+<div id="root"><p>Ачаалж байна…</p></div>
+<script src="/leaflet.js"></script>
+<script type="module">
+try {
+  const response = await fetch('/__/firebase/init.json');
+  if (!response.ok) throw Error('Firebase Hosting unavailable');
+  const config = await response.json();
+  if (!config.apiKey || !config.projectId || !config.appId || !config.authDomain) throw Error('Missing Firebase configuration');
+  window.staffFirebase = config;
+  await import('/staff.js');
+} catch (error) {
+  document.getElementById('root').textContent = 'Холболт амжилтгүй боллоо. Хуудсыг дахин ачаална уу.';
+  console.error(error);
+}
+</script>
+</html>
